@@ -4,20 +4,45 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 1.5rem;
+  gap: clamp(1rem, 3vh, 1.75rem);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.app__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
   text-align: center;
 }
 
-.app h1 {
+.app__title {
   margin: 0;
-  font-size: 2.5rem;
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: clamp(1.5rem, 4vw, 2rem);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e8e8e8;
 }
 
-.app p {
+.app__subtitle {
   margin: 0;
-  color: #555;
-  font-size: 1rem;
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7a7a7a;
+}
+
+.app__hint {
+  margin: 0;
+  max-width: 36rem;
+  text-align: center;
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: clamp(0.65rem, 1.8vw, 0.75rem);
+  letter-spacing: 0.04em;
+  color: #6a6a6a;
+  line-height: 1.5;
 }
