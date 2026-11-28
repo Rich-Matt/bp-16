@@ -4,4 +4,4 @@ Lightweight log of product and technical decisions for BP-16. Newest entries at 
 
 ## Entries
 
-- [v0.1 decisions](./v0-1-decisions.md) — stack, pad layout, prototype look, audio policy, M2 sample UX, M3 hardening
+- [v0.1 decisions](./v0-1-decisions.md) — stack, pad layout, prototype look, audio policy, M2–M4 (incl. MIDI diagnostics)

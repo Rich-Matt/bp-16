@@ -1,3 +1,4 @@
+import { MidiDiagnostics } from './components/MidiDiagnostics'
 import { PadGrid } from './components/PadGrid'
 import './App.css'
 
@@ -15,6 +16,8 @@ function App() {
         Drop WAV/MP3 onto a pad or use Load. Trigger: click or keys Z X C V · A
         S D F · Q W E R · 1 2 3 4
       </p>
+
+      <MidiDiagnostics />
     </div>
   )
 }
