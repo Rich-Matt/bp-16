@@ -3,6 +3,7 @@ import { MidiDiagnostics } from './components/MidiDiagnostics'
 import {
   PadGrid,
   type PadGridTriggers,
+  type SessionStatus,
 } from './components/PadGrid'
 import type { ParsedMidiMessage } from './midi/parseMessage'
 import {
@@ -14,9 +15,26 @@ import {
 } from './midi/padMap'
 import './App.css'
 
+function sessionLabel(status: SessionStatus, detail?: string): string {
+  switch (status) {
+    case 'restoring':
+      return 'Restoring…'
+    case 'saving':
+      return 'Saving…'
+    case 'saved':
+      return detail ?? 'Saved'
+    case 'error':
+      return detail ?? 'Storage error'
+    default:
+      return 'Session ready'
+  }
+}
+
 function App() {
   const [padMap, setPadMap] = useState<PadMidiMap>(() => loadPadMap())
   const [learningPad, setLearningPad] = useState<number | null>(null)
+  const [sessionStatus, setSessionStatus] = useState<SessionStatus>('idle')
+  const [sessionDetail, setSessionDetail] = useState<string | undefined>()
   const triggersRef = useRef<PadGridTriggers | null>(null)
   const padMapRef = useRef(padMap)
   padMapRef.current = padMap
@@ -27,6 +45,14 @@ function App() {
     triggersRef.current = triggers
   }, [])
 
+  const handleSessionStatus = useCallback(
+    (status: SessionStatus, detail?: string) => {
+      setSessionStatus(status)
+      setSessionDetail(detail)
+    },
+    [],
+  )
+
   const handlePadMapChange = useCallback((map: PadMidiMap) => {
     setPadMap(map)
     if (Object.keys(map).length === 0) clearPadMapStorage()
@@ -34,7 +60,6 @@ function App() {
   }, [])
 
   const handleMidiMessage = useCallback((message: ParsedMidiMessage) => {
-    // While learning, diagnostics owns binding; skip playback triggers.
     if (learningPadRef.current !== null) return
 
     if (message.type !== 'noteon' && message.type !== 'noteoff') return
@@ -56,7 +81,6 @@ function App() {
       return
     }
 
-    // Note Off, or Note On with velocity 0
     triggers.triggerEnd(pad)
   }, [])
 
@@ -65,6 +89,12 @@ function App() {
       <header className="app__header">
         <h1 className="app__title">BP-16</h1>
         <p className="app__subtitle">Sample pads</p>
+        <p
+          className={`app__session${sessionStatus === 'error' ? ' app__session--error' : ''}`}
+          aria-live="polite"
+        >
+          {sessionLabel(sessionStatus, sessionDetail)}
+        </p>
       </header>
 
       <div className="app__main">
@@ -72,11 +102,11 @@ function App() {
           <PadGrid
             learningPad={learningPad}
             onRegisterTriggers={registerTriggers}
+            onSessionStatus={handleSessionStatus}
           />
           <p className="app__hint">
-            Drop WAV/MP3 onto a pad or use Load. Trigger: click, keys, or mapped
-            MIDI. Learn map in the MIDI panel (Z X C V · A S D F · Q W E R · 1 2
-            3 4).
+            Drop WAV/MP3 onto a pad or use Load. Samples and MIDI map restore
+            after refresh. Trigger: click, keys, or mapped MIDI.
           </p>
         </div>
 

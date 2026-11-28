@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  decodeAudioFile,
+  decodeAudioArrayBuffer,
   isAudioRunning,
+  isSupportedAudioFile,
   playPad,
   stopPad,
   unlockAudio,
 } from '../audio/sampler'
+import {
+  deleteStoredSample,
+  getAllStoredSamples,
+  putStoredSample,
+} from '../session/sampleStore'
 import { Pad } from './Pad'
 import './PadGrid.css'
 
@@ -42,6 +48,13 @@ type PadSample = {
   buffer: AudioBuffer
 }
 
+export type SessionStatus =
+  | 'idle'
+  | 'restoring'
+  | 'saving'
+  | 'saved'
+  | 'error'
+
 export type PadGridTriggers = {
   triggerStart: (padNumber: number, velocity?: number) => void
   triggerEnd: (padNumber: number) => void
@@ -50,11 +63,13 @@ export type PadGridTriggers = {
 export type PadGridProps = {
   learningPad?: number | null
   onRegisterTriggers?: (triggers: PadGridTriggers) => void
+  onSessionStatus?: (status: SessionStatus, detail?: string) => void
 }
 
 export function PadGrid({
   learningPad = null,
   onRegisterTriggers,
+  onSessionStatus,
 }: PadGridProps) {
   const [activePads, setActivePads] = useState<ReadonlySet<number>>(
     () => new Set(),
@@ -68,6 +83,9 @@ export function PadGrid({
 
   const samplesRef = useRef(samples)
   samplesRef.current = samples
+
+  const onSessionStatusRef = useRef(onSessionStatus)
+  onSessionStatusRef.current = onSessionStatus
 
   const setPadError = (padNumber: number, message: string | null) => {
     setErrors((prev) => {
@@ -128,20 +146,87 @@ export function PadGrid({
     })
   }, [onRegisterTriggers])
 
-  const loadFile = (padNumber: number, file: File) => {
+  // Restore samples from IndexedDB on mount.
+  useEffect(() => {
+    let cancelled = false
+    onSessionStatusRef.current?.('restoring')
+
     void (async () => {
       try {
-        const buffer = await decodeAudioFile(file)
+        const stored = await getAllStoredSamples()
+        if (cancelled) return
+
+        const next = new Map<number, PadSample>()
+        let failed = 0
+        for (const row of stored) {
+          if (!Number.isInteger(row.pad) || row.pad < 1 || row.pad > 16) continue
+          try {
+            const buffer = await decodeAudioArrayBuffer(row.data)
+            next.set(row.pad, { filename: row.filename, buffer })
+          } catch {
+            failed += 1
+          }
+        }
+
+        if (cancelled) return
+        setSamples(next)
+
+        if (failed > 0) {
+          onSessionStatusRef.current?.(
+            'error',
+            `Restored with ${failed} unreadable sample${failed === 1 ? '' : 's'}`,
+          )
+        } else if (next.size > 0) {
+          onSessionStatusRef.current?.(
+            'saved',
+            `Restored ${next.size} sample${next.size === 1 ? '' : 's'}`,
+          )
+        } else {
+          onSessionStatusRef.current?.('idle')
+        }
+      } catch (err) {
+        if (cancelled) return
+        const message =
+          err instanceof Error ? err.message : 'Could not restore session'
+        onSessionStatusRef.current?.('error', message)
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const loadFile = (padNumber: number, file: File) => {
+    void (async () => {
+      if (!isSupportedAudioFile(file)) {
+        setPadError(padNumber, 'Unsupported format — use WAV or MP3')
+        return
+      }
+
+      onSessionStatusRef.current?.('saving')
+      try {
+        const data = await file.arrayBuffer()
+        const buffer = await decodeAudioArrayBuffer(data)
+        await putStoredSample({
+          pad: padNumber,
+          filename: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          data: data.slice(0),
+        })
+
         setSamples((prev) => {
           const next = new Map(prev)
           next.set(padNumber, { filename: file.name, buffer })
           return next
         })
         setPadError(padNumber, null)
+        onSessionStatusRef.current?.('saved')
       } catch (err) {
         const message =
           err instanceof Error ? err.message : 'Could not load sample'
         setPadError(padNumber, message)
+        onSessionStatusRef.current?.('error', message)
       }
     })()
   }
@@ -155,6 +240,15 @@ export function PadGrid({
       return next
     })
     setPadError(padNumber, null)
+
+    onSessionStatusRef.current?.('saving')
+    void deleteStoredSample(padNumber)
+      .then(() => onSessionStatusRef.current?.('saved'))
+      .catch((err) => {
+        const message =
+          err instanceof Error ? err.message : 'Could not update session'
+        onSessionStatusRef.current?.('error', message)
+      })
   }
 
   useEffect(() => {

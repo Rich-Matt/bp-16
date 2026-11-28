@@ -6,6 +6,12 @@ import {
   mappedPadCount,
   type PadMidiMap,
 } from '../midi/padMap'
+import {
+  loadMidiAutoconnect,
+  loadPreferredMidiInputId,
+  saveMidiAutoconnect,
+  savePreferredMidiInputId,
+} from '../session/prefs'
 import './MidiDiagnostics.css'
 
 const MAX_LOG_ENTRIES = 100
@@ -81,8 +87,11 @@ export function MidiDiagnostics({
   const [statusDetail, setStatusDetail] = useState('MIDI not connected')
   const [inputs, setInputs] = useState<MidiInputInfo[]>([])
   const [log, setLog] = useState<MidiLogEntry[]>([])
-  const [selectedInputId, setSelectedInputId] = useState<string>('all')
+  const [selectedInputId, setSelectedInputId] = useState<string>(() =>
+    loadPreferredMidiInputId(),
+  )
   const [copyStatus, setCopyStatus] = useState<string | null>(null)
+  const [deviceWarning, setDeviceWarning] = useState<string | null>(null)
 
   const accessRef = useRef<MIDIAccess | null>(null)
   const handlersRef = useRef(new Map<string, (event: MIDIMessageEvent) => void>())
@@ -105,9 +114,28 @@ export function MidiDiagnostics({
   const onLearningPadChangeRef = useRef(onLearningPadChange)
   onLearningPadChangeRef.current = onLearningPadChange
 
+  const applyPreferredInput = (nextInputs: MidiInputInfo[]) => {
+    const preferred = loadPreferredMidiInputId()
+    if (preferred === 'all') {
+      setSelectedInputId('all')
+      setDeviceWarning(null)
+      return
+    }
+    if (nextInputs.some((input) => input.id === preferred)) {
+      setSelectedInputId(preferred)
+      setDeviceWarning(null)
+      return
+    }
+    setSelectedInputId('all')
+    setDeviceWarning(
+      'Preferred MIDI input not found — listening to all inputs until it returns',
+    )
+  }
+
   const refreshInputs = (access: MIDIAccess) => {
     const next = listInputs(access)
     setInputs(next)
+    applyPreferredInput(next)
     const connected = next.filter((i) => i.state === 'connected')
     if (connected.length === 0) {
       setStatusDetail('Connected to Web MIDI — no inputs detected')
@@ -135,6 +163,13 @@ export function MidiDiagnostics({
         const data = event.data
         if (!data || data.length === 0) return
 
+        if (
+          selectedInputIdRef.current !== 'all' &&
+          selectedInputIdRef.current !== input.id
+        ) {
+          return
+        }
+
         const parsed = parseMidiMessage(data)
 
         // Learn mode: next Note On (vel > 0) binds to the waiting virtual pad.
@@ -156,13 +191,6 @@ export function MidiDiagnostics({
         }
 
         onMidiMessageRef.current?.(parsed)
-
-        if (
-          selectedInputIdRef.current !== 'all' &&
-          selectedInputIdRef.current !== input.id
-        ) {
-          return
-        }
 
         const entry: MidiLogEntry = {
           id: nextIdRef.current++,
@@ -218,6 +246,7 @@ export function MidiDiagnostics({
       access.onstatechange = onStateChange
       refreshInputs(access)
       attachInputs(access)
+      saveMidiAutoconnect(true)
     } catch (err) {
       setPermission('denied')
       const message =
@@ -225,11 +254,24 @@ export function MidiDiagnostics({
       setStatusDetail(message)
       accessRef.current = null
       setInputs([])
+      setDeviceWarning(null)
     }
   }
 
   useEffect(() => {
+    let cancelled = false
+
+    const run = async () => {
+      if (!loadMidiAutoconnect()) return
+      if (!('requestMIDIAccess' in navigator)) return
+      if (cancelled) return
+      await connectMidi()
+    }
+
+    void run()
+
     return () => {
+      cancelled = true
       const access = accessRef.current
       if (access) access.onstatechange = null
       detachAll()
@@ -423,10 +465,19 @@ export function MidiDiagnostics({
           <div className="midi__devices-head">
             <h3 className="midi__subtitle">Inputs</h3>
             <label className="midi__filter">
-              <span>Log from</span>
+              <span>Preferred input</span>
               <select
-                value={selectedInputId}
-                onChange={(event) => setSelectedInputId(event.target.value)}
+                value={
+                  inputs.some((input) => input.id === selectedInputId)
+                    ? selectedInputId
+                    : 'all'
+                }
+                onChange={(event) => {
+                  const id = event.target.value
+                  setSelectedInputId(id)
+                  savePreferredMidiInputId(id)
+                  setDeviceWarning(null)
+                }}
               >
                 <option value="all">All inputs</option>
                 {inputs.map((input) => (
@@ -437,6 +488,8 @@ export function MidiDiagnostics({
               </select>
             </label>
           </div>
+
+          {deviceWarning && <p className="midi__empty">{deviceWarning}</p>}
 
           {inputs.length === 0 ? (
             <p className="midi__empty">

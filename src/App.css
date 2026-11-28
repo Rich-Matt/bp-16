@@ -38,6 +38,21 @@
   color: #7a7a7a;
 }
 
+.app__session {
+  margin: 0.35rem 0 0;
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6a6a6a;
+}
+
+.app__session--error {
+  color: #ff8a8a;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
 .app__main {
   width: min(100%, 72rem);
   display: flex;

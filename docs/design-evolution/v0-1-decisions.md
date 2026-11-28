@@ -65,3 +65,12 @@ Left alone on purpose: UI layout, keyboard map, load/clear flow, same-pad cut / 
 - Same-pad cut / cross-pad poly unchanged; CC and pressure ignored for triggering
 - Mouse, keyboard, drag-drop load unchanged; diagnostics panel + two-column layout kept
 - Re-learn / Clear map supported without code changes
+
+## M5.1 — Session persistence
+
+- Pad sample **bytes** auto-saved/restored in **IndexedDB** (`bp16-session` / `samples`) — not localStorage, not GitHub
+- MIDI pad map stays in **localStorage** (`bp16-midi-pad-map-v1`)
+- Preferred MIDI input + autoconnect flag in localStorage; reconnect on load when browser still grants MIDI
+- Auto-save on load/replace/clear; header shows Restoring / Saving / Saved / storage errors
+- Missing preferred device: warn and fall back to all inputs until it returns
+- No kits/project manager UI

@@ -56,17 +56,23 @@ export async function unlockAudio(): Promise<AudioContext> {
   return ctx
 }
 
-export async function decodeAudioFile(file: File): Promise<AudioBuffer> {
-  if (!isSupportedAudioFile(file)) {
-    throw new Error('Unsupported format — use WAV or MP3')
-  }
+export async function decodeAudioArrayBuffer(
+  data: ArrayBuffer,
+): Promise<AudioBuffer> {
   const ctx = await unlockAudio()
-  const data = await file.arrayBuffer()
   try {
     return await ctx.decodeAudioData(data.slice(0))
   } catch {
     throw new Error('Could not decode audio file')
   }
+}
+
+export async function decodeAudioFile(file: File): Promise<AudioBuffer> {
+  if (!isSupportedAudioFile(file)) {
+    throw new Error('Unsupported format — use WAV or MP3')
+  }
+  const data = await file.arrayBuffer()
+  return decodeAudioArrayBuffer(data)
 }
 
 function disconnectVoice(voice: Voice): void {
