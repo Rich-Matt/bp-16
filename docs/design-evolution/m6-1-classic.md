@@ -57,6 +57,15 @@ Capture notes: samples loaded from Matt’s local XR10 pack via Chrome CDP into 
 
 **Document each significant visual iteration in this Design Evolution Log (with screenshots under `media/…`) before making further design changes.** Keep prior screenshot filenames; add new files for new states or iterations. Continue maintaining `docs/design-evolution/` for the life of the project.
 
+## Public demo (approved to share)
+
+Matt approved Classic as the first design experiment to publish.
+
+- **Live URL:** https://rich-matt.github.io/bp-16/
+- **Source branch for Pages:** `design/classic` (GitHub Actions → Pages artifact). `main` stays the functional baseline and is **not** merged with Classic for this demo.
+- **Repo screenshot for README:** `docs/design-evolution/classic-ui.png` (copy of Project-store `ui-classic-midi-connected.png` — app UI only).
+- **Not published:** Roland/vintage instrument reference photos (`ref-*.jpg` / `ref-*.png` in Project store), Concept mockup sources beyond what’s needed in Context, and any audio sample packs (client-side only; never committed).
+
 ## Out of scope
 
 Sequencer, kits UI, effects, master bus redesign, factory MIDI map, merge to `main`.
