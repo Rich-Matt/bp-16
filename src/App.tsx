@@ -10,14 +10,17 @@ function App() {
         <p className="app__subtitle">Sample pads</p>
       </header>
 
-      <PadGrid />
+      <div className="app__main">
+        <div className="app__pads">
+          <PadGrid />
+          <p className="app__hint">
+            Drop WAV/MP3 onto a pad or use Load. Trigger: click or keys Z X C V
+            · A S D F · Q W E R · 1 2 3 4
+          </p>
+        </div>
 
-      <p className="app__hint">
-        Drop WAV/MP3 onto a pad or use Load. Trigger: click or keys Z X C V · A
-        S D F · Q W E R · 1 2 3 4
-      </p>
-
-      <MidiDiagnostics />
+        <MidiDiagnostics />
+      </div>
     </div>
   )
 }

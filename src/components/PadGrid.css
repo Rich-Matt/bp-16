@@ -2,5 +2,5 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(0.4rem, 1.5vw, 0.75rem);
-  width: min(100%, 36rem);
+  width: 100%;
 }

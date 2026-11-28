@@ -62,6 +62,7 @@ export function MidiDiagnostics() {
   const [inputs, setInputs] = useState<MidiInputInfo[]>([])
   const [log, setLog] = useState<MidiLogEntry[]>([])
   const [selectedInputId, setSelectedInputId] = useState<string>('all')
+  const [copyStatus, setCopyStatus] = useState<string | null>(null)
 
   const accessRef = useRef<MIDIAccess | null>(null)
   const handlersRef = useRef(new Map<string, (event: MIDIMessageEvent) => void>())
@@ -179,7 +180,40 @@ export function MidiDiagnostics() {
     }
   }, [])
 
-  const clearLog = () => setLog([])
+  const clearLog = () => {
+    setLog([])
+    setCopyStatus(null)
+  }
+
+  const copyLog = async () => {
+    if (log.length === 0) return
+
+    const header =
+      'time\tinput\ttype\tchannel\tnote\tvelocity\tcc\tvalue\traw'
+    const rows = log.map((entry) =>
+      [
+        entry.at,
+        entry.inputName,
+        entry.type,
+        entry.channel ?? '',
+        entry.note ?? '',
+        entry.velocity ?? '',
+        entry.controller ?? '',
+        entry.value ?? '',
+        entry.raw,
+      ].join('\t'),
+    )
+    const text = [header, ...rows].join('\n')
+
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopyStatus('Copied')
+    } catch {
+      setCopyStatus('Copy failed')
+    }
+
+    window.setTimeout(() => setCopyStatus(null), 1500)
+  }
 
   const permissionLabel =
     permission === 'idle'
@@ -209,6 +243,14 @@ export function MidiDiagnostics() {
           disabled={permission === 'unsupported' || permission === 'pending'}
         >
           {permission === 'granted' ? 'Reconnect MIDI' : 'Connect MIDI'}
+        </button>
+        <button
+          type="button"
+          className="midi__button"
+          onClick={() => void copyLog()}
+          disabled={log.length === 0}
+        >
+          {copyStatus ?? 'Copy log'}
         </button>
         <button
           type="button"

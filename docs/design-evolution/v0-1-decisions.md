@@ -51,7 +51,9 @@ Left alone on purpose: UI layout, keyboard map, load/clear flow, same-pad cut / 
 - Native Web MIDI API only (Chrome)
 - Explicit **Connect MIDI** flow; show permission + connection status
 - List MIDI inputs; refresh on connect/disconnect (`statechange`)
-- Diagnostic log: type, channel, note, velocity, CC/value, raw hex; Clear log; cap 100 rows
-- **No** assumed MPD218 note/channel map
+- Diagnostic log: type, channel, note, velocity, CC/value, raw hex; Copy log + Clear log; cap 100 rows
+- Layout: pads left / MIDI panel right (top-aligned), stacked on narrow viewports
+- **Hardware note (Matt):** MPD218 Note On/Off + velocity observed on **channel 10** — not a hard-coded map; still discover notes in M5
+- **No** assumed full MPD218 note map
 - **No** MIDI → pad/audio mapping yet (that is M5)
 - Agents cannot verify physical hardware — Matt confirms on USB MPD218

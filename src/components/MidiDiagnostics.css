@@ -1,5 +1,7 @@
 .midi {
+  flex: 1 1 28rem;
   width: min(100%, 40rem);
+  min-width: min(100%, 28rem);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -8,6 +10,14 @@
   border-radius: 2px;
   background: #1f1f1f;
   color: #b8b8b8;
+}
+
+@media (max-width: 900px) {
+  .midi {
+    flex: none;
+    width: min(100%, 40rem);
+    min-width: 0;
+  }
 }
 
 .midi__header {
@@ -208,7 +218,7 @@
 }
 
 .midi__table-scroll {
-  max-height: 14rem;
+  max-height: min(22rem, 45vh);
   overflow: auto;
   border: 1px solid #2e2e2e;
   background: #161616;
