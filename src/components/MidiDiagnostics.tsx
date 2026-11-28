@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ParsedMidiMessage } from '../midi/parseMessage'
 import { parseMidiMessage } from '../midi/parseMessage'
+import {
+  assignPadBinding,
+  mappedPadCount,
+  type PadMidiMap,
+} from '../midi/padMap'
 import './MidiDiagnostics.css'
 
 const MAX_LOG_ENTRIES = 100
@@ -27,6 +33,14 @@ type MidiLogEntry = {
   raw: string
 }
 
+export type MidiDiagnosticsProps = {
+  padMap: PadMidiMap
+  learningPad: number | null
+  onPadMapChange: (map: PadMidiMap) => void
+  onLearningPadChange: (pad: number | null) => void
+  onMidiMessage?: (message: ParsedMidiMessage) => void
+}
+
 function formatTime(date: Date): string {
   return date.toLocaleTimeString('en-GB', {
     hour12: false,
@@ -52,7 +66,13 @@ function listInputs(access: MIDIAccess): MidiInputInfo[] {
   return inputs
 }
 
-export function MidiDiagnostics() {
+export function MidiDiagnostics({
+  padMap,
+  learningPad,
+  onPadMapChange,
+  onLearningPadChange,
+  onMidiMessage,
+}: MidiDiagnosticsProps) {
   const [permission, setPermission] = useState<MidiPermission>(() =>
     typeof navigator !== 'undefined' && 'requestMIDIAccess' in navigator
       ? 'idle'
@@ -69,6 +89,21 @@ export function MidiDiagnostics() {
   const nextIdRef = useRef(1)
   const selectedInputIdRef = useRef(selectedInputId)
   selectedInputIdRef.current = selectedInputId
+
+  const onMidiMessageRef = useRef(onMidiMessage)
+  onMidiMessageRef.current = onMidiMessage
+
+  const learningPadRef = useRef(learningPad)
+  learningPadRef.current = learningPad
+
+  const padMapRef = useRef(padMap)
+  padMapRef.current = padMap
+
+  const onPadMapChangeRef = useRef(onPadMapChange)
+  onPadMapChangeRef.current = onPadMapChange
+
+  const onLearningPadChangeRef = useRef(onLearningPadChange)
+  onLearningPadChangeRef.current = onLearningPadChange
 
   const refreshInputs = (access: MIDIAccess) => {
     const next = listInputs(access)
@@ -99,6 +134,29 @@ export function MidiDiagnostics() {
       const handler = (event: MIDIMessageEvent) => {
         const data = event.data
         if (!data || data.length === 0) return
+
+        const parsed = parseMidiMessage(data)
+
+        // Learn mode: next Note On (vel > 0) binds to the waiting virtual pad.
+        const waitingPad = learningPadRef.current
+        if (
+          waitingPad !== null &&
+          parsed.type === 'noteon' &&
+          parsed.channel !== null &&
+          parsed.note !== null &&
+          (parsed.velocity ?? 0) > 0
+        ) {
+          const nextMap = assignPadBinding(padMapRef.current, waitingPad, {
+            channel: parsed.channel,
+            note: parsed.note,
+          })
+          onPadMapChangeRef.current(nextMap)
+          const nextPad = waitingPad < 16 ? waitingPad + 1 : null
+          onLearningPadChangeRef.current(nextPad)
+        }
+
+        onMidiMessageRef.current?.(parsed)
+
         if (
           selectedInputIdRef.current !== 'all' &&
           selectedInputIdRef.current !== input.id
@@ -106,7 +164,6 @@ export function MidiDiagnostics() {
           return
         }
 
-        const parsed = parseMidiMessage(data)
         const entry: MidiLogEntry = {
           id: nextIdRef.current++,
           at: formatTime(new Date()),
@@ -215,6 +272,28 @@ export function MidiDiagnostics() {
     window.setTimeout(() => setCopyStatus(null), 1500)
   }
 
+  const startLearn = () => {
+    onLearningPadChange(1)
+  }
+
+  const cancelLearn = () => {
+    onLearningPadChange(null)
+  }
+
+  const clearMap = () => {
+    onLearningPadChange(null)
+    onPadMapChange({})
+  }
+
+  const mappedCount = mappedPadCount(padMap)
+  const mapRows = Object.entries(padMap)
+    .map(([pad, binding]) => ({
+      pad: Number(pad),
+      channel: binding.channel,
+      note: binding.note,
+    }))
+    .sort((a, b) => a.pad - b.pad)
+
   const permissionLabel =
     permission === 'idle'
       ? 'Not requested'
@@ -231,7 +310,8 @@ export function MidiDiagnostics() {
       <header className="midi__header">
         <h2 className="midi__title">MIDI diagnostics</h2>
         <p className="midi__note">
-          Raw input log only — no pad mapping yet (M5).
+          Learn a pad map, then hardware hits trigger virtual pads. CC/pressure
+          ignored for playback.
         </p>
       </header>
 
@@ -272,6 +352,71 @@ export function MidiDiagnostics() {
           <dd>{statusDetail}</dd>
         </div>
       </dl>
+
+      <div className="midi__mapping">
+        <div className="midi__devices-head">
+          <h3 className="midi__subtitle">Pad map</h3>
+          <span className="midi__log-cap">{mappedCount}/16</span>
+        </div>
+
+        <p className="midi__map-help">
+          {learningPad !== null
+            ? `Learning — hit the physical pad for virtual pad ${learningPad} (MPD218 notes are discovered live; channel 10 expected).`
+            : 'No factory note map. Use Learn map, then hit physical pads 1→16 in order (bottom-left → top-right on the MPD).'}
+        </p>
+
+        <div className="midi__toolbar">
+          {learningPad === null ? (
+            <button
+              type="button"
+              className="midi__button midi__button--primary"
+              onClick={startLearn}
+              disabled={permission !== 'granted'}
+            >
+              {mappedCount > 0 ? 'Re-learn map' : 'Learn map'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="midi__button"
+              onClick={cancelLearn}
+            >
+              Cancel learn
+            </button>
+          )}
+          <button
+            type="button"
+            className="midi__button"
+            onClick={clearMap}
+            disabled={mappedCount === 0 && learningPad === null}
+          >
+            Clear map
+          </button>
+        </div>
+
+        {mapRows.length > 0 && (
+          <div className="midi__map-table-scroll" role="region" aria-label="Pad map">
+            <table className="midi__table">
+              <thead>
+                <tr>
+                  <th scope="col">Pad</th>
+                  <th scope="col">Ch</th>
+                  <th scope="col">Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {mapRows.map((row) => (
+                  <tr key={row.pad}>
+                    <td>{row.pad}</td>
+                    <td>{row.channel}</td>
+                    <td>{row.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
 
       {permission === 'granted' && (
         <div className="midi__devices">

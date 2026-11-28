@@ -122,10 +122,26 @@
 }
 
 .midi__devices,
-.midi__log-wrap {
+.midi__log-wrap,
+.midi__mapping {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+}
+
+.midi__map-help {
+  margin: 0;
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.62rem;
+  line-height: 1.45;
+  color: #7a7a7a;
+}
+
+.midi__map-table-scroll {
+  max-height: 9rem;
+  overflow: auto;
+  border: 1px solid #2e2e2e;
+  background: #161616;
 }
 
 .midi__devices-head,

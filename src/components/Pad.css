@@ -37,6 +37,11 @@
   box-shadow: inset 0 0 0 1px #ff6a00;
 }
 
+.pad--learning:not(.pad--active) {
+  border-color: #ff6a00;
+  box-shadow: inset 0 0 0 1px rgba(255, 106, 0, 0.55);
+}
+
 .pad--active {
   background: var(--pad-bg-active);
   border-color: #ff8a33;

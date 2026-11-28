@@ -55,5 +55,13 @@ Left alone on purpose: UI layout, keyboard map, load/clear flow, same-pad cut / 
 - Layout: pads left / MIDI panel right (top-aligned), stacked on narrow viewports
 - **Hardware note (Matt):** MPD218 Note On/Off + velocity observed on **channel 10** — not a hard-coded map; still discover notes in M5
 - **No** assumed full MPD218 note map
-- **No** MIDI → pad/audio mapping yet (that is M5)
 - Agents cannot verify physical hardware — Matt confirms on USB MPD218
+
+## M5 — MIDI hardware mapping
+
+- **Approach:** guided **Learn map** (hit physical pad for virtual pads 1→16). No factory/default note table in code.
+- Bindings store **channel + note** per virtual pad; persisted in `localStorage` (`bp16-midi-pad-map-v1`)
+- Note On (vel &gt; 0) → light pad + play sample if loaded; velocity scales gain; Note Off / Note On vel 0 → unlight only
+- Same-pad cut / cross-pad poly unchanged; CC and pressure ignored for triggering
+- Mouse, keyboard, drag-drop load unchanged; diagnostics panel + two-column layout kept
+- Re-learn / Clear map supported without code changes

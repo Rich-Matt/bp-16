@@ -42,7 +42,20 @@ type PadSample = {
   buffer: AudioBuffer
 }
 
-export function PadGrid() {
+export type PadGridTriggers = {
+  triggerStart: (padNumber: number, velocity?: number) => void
+  triggerEnd: (padNumber: number) => void
+}
+
+export type PadGridProps = {
+  learningPad?: number | null
+  onRegisterTriggers?: (triggers: PadGridTriggers) => void
+}
+
+export function PadGrid({
+  learningPad = null,
+  onRegisterTriggers,
+}: PadGridProps) {
   const [activePads, setActivePads] = useState<ReadonlySet<number>>(
     () => new Set(),
   )
@@ -65,7 +78,7 @@ export function PadGrid() {
     })
   }
 
-  const triggerStart = (padNumber: number) => {
+  const triggerStart = (padNumber: number, velocity = 127) => {
     setActivePads((prev) => {
       if (prev.has(padNumber)) return prev
       const next = new Set(prev)
@@ -76,16 +89,17 @@ export function PadGrid() {
     const sample = samplesRef.current.get(padNumber)
     if (!sample) return
 
-    // Fast path: context already unlocked — play in this event turn.
+    const play = () => playPad(padNumber, sample.buffer, velocity)
+
     if (isAudioRunning()) {
-      playPad(padNumber, sample.buffer)
+      play()
       return
     }
 
     void unlockAudio()
       .then(() => {
         const current = samplesRef.current.get(padNumber)
-        if (current) playPad(padNumber, current.buffer)
+        if (current) playPad(padNumber, current.buffer, velocity)
       })
       .catch(() => {
         // Autoplay / resume can fail; visual feedback still works.
@@ -100,6 +114,19 @@ export function PadGrid() {
       return next
     })
   }
+
+  const triggerStartRef = useRef(triggerStart)
+  const triggerEndRef = useRef(triggerEnd)
+  triggerStartRef.current = triggerStart
+  triggerEndRef.current = triggerEnd
+
+  useEffect(() => {
+    onRegisterTriggers?.({
+      triggerStart: (padNumber, velocity) =>
+        triggerStartRef.current(padNumber, velocity),
+      triggerEnd: (padNumber) => triggerEndRef.current(padNumber),
+    })
+  }, [onRegisterTriggers])
 
   const loadFile = (padNumber: number, file: File) => {
     void (async () => {
@@ -149,14 +176,14 @@ export function PadGrid() {
       if (pad === undefined) return
       event.preventDefault()
       if (event.repeat) return
-      triggerStart(pad)
+      triggerStartRef.current(pad)
     }
 
     const onKeyUp = (event: KeyboardEvent) => {
       const pad = KEY_TO_PAD[event.key.toLowerCase()]
       if (pad === undefined) return
       event.preventDefault()
-      triggerEnd(pad)
+      triggerEndRef.current(pad)
     }
 
     const clearAll = () => setActivePads(new Set())
@@ -184,6 +211,7 @@ export function PadGrid() {
           filename={samples.get(padNumber)?.filename ?? null}
           error={errors.get(padNumber) ?? null}
           isActive={activePads.has(padNumber)}
+          isLearning={learningPad === padNumber}
           onTriggerStart={triggerStart}
           onTriggerEnd={triggerEnd}
           onLoadFile={loadFile}

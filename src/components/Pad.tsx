@@ -4,6 +4,7 @@ import './Pad.css'
 export type PadProps = {
   number: number
   isActive: boolean
+  isLearning?: boolean
   filename: string | null
   error: string | null
   onTriggerStart: (padNumber: number) => void
@@ -15,6 +16,7 @@ export type PadProps = {
 export function Pad({
   number,
   isActive,
+  isLearning = false,
   filename,
   error,
   onTriggerStart,
@@ -38,6 +40,7 @@ export function Pad({
     'pad',
     isEmpty ? 'pad--empty' : 'pad--loaded',
     isActive ? 'pad--active' : '',
+    isLearning ? 'pad--learning' : '',
     dragOver ? 'pad--drag-over' : '',
     error ? 'pad--error' : '',
   ]

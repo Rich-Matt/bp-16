@@ -107,15 +107,23 @@ export function stopPad(padNumber: number): void {
   }
 }
 
-/** Start playback; cuts any previous voice on the same pad. */
-export function playPad(padNumber: number, buffer: AudioBuffer): void {
+/**
+ * Start playback; cuts any previous voice on the same pad.
+ * @param velocity MIDI velocity 1–127 (default 127). Scales voice gain.
+ */
+export function playPad(
+  padNumber: number,
+  buffer: AudioBuffer,
+  velocity = 127,
+): void {
   const ctx = getContext()
   if (ctx.state !== 'running') return
 
   stopPad(padNumber)
 
+  const vel = Math.max(0, Math.min(127, velocity)) / 127
   const gain = ctx.createGain()
-  gain.gain.value = VOICE_GAIN
+  gain.gain.value = VOICE_GAIN * vel
   gain.connect(ctx.destination)
 
   const source = ctx.createBufferSource()
