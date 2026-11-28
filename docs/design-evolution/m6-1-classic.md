@@ -30,6 +30,33 @@ Restyle the functional M5.1 baseline to match **Concept A.3** (primary mockup), 
 
 Red row `#CB352E` + charcoal `#292820` matches Concept A.3 and the brief (“do not switch red pads to white text”). Contrast is weaker than cream/yellow rows; **no palette change made**. If red-row labels feel hard to read in use, consider a slightly lighter red — review before changing.
 
+## Screenshot inventory (Project store)
+
+Stored under Project Context `media/m6-1-classic/` (not committed to git). Empty-state baseline shots from the first M6.1 capture are **preserved** — later captures use new filenames only.
+
+### Empty baseline (initial capture set — do not overwrite)
+
+| File | Shows |
+| --- | --- |
+| `ui-classic-full.png` | Desktop empty pads, MIDI offline, diagnostics collapsed |
+| `ui-classic-mobile.png` | Narrow viewport empty layout |
+| `ui-classic-midi-open.png` | Empty pads with MIDI Diagnostics expanded |
+
+### Loaded / MIDI / playback (follow-up captures)
+
+| File | Shows |
+| --- | --- |
+| `ui-classic-loaded-full.png` | All 16 pads loaded (XR10 kit WAVs for capture only; not in repo) with buffer waveforms; MIDI offline |
+| `ui-classic-playback.png` | All 16 loaded; pad 13 actively triggered (LED + brightness) |
+| `ui-classic-midi-connected.png` | All 16 loaded; **real** Akai MPD218 Port A connected (green header LED); diagnostics collapsed |
+| `ui-classic-loaded-midi-playback.png` | Combo: 16 loaded + MPD218 connected + pad 13 triggered |
+
+Capture notes: samples loaded from Matt’s local XR10 pack via Chrome CDP into a temporary profile (not committed). MIDI connected shot used headed Chrome with Web MIDI permission; device reported as **MPD218 Port A** (Akai). No fake “MIDI Connected” UI state.
+
+## Standing practice — visual iterations
+
+**Document each significant visual iteration in this Design Evolution Log (with screenshots under `media/…`) before making further design changes.** Keep prior screenshot filenames; add new files for new states or iterations. Continue maintaining `docs/design-evolution/` for the life of the project.
+
 ## Out of scope
 
 Sequencer, kits UI, effects, master bus redesign, factory MIDI map, merge to `main`.
