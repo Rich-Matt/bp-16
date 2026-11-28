@@ -56,10 +56,14 @@ export async function unlockAudio(): Promise<AudioContext> {
   return ctx
 }
 
+/**
+ * Decode sample bytes without unlocking/resuming the AudioContext.
+ * Restore and file load must not wait on a user gesture — only playback does.
+ */
 export async function decodeAudioArrayBuffer(
   data: ArrayBuffer,
 ): Promise<AudioBuffer> {
-  const ctx = await unlockAudio()
+  const ctx = getContext()
   try {
     return await ctx.decodeAudioData(data.slice(0))
   } catch {

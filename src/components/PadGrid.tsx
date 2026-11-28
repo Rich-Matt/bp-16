@@ -7,6 +7,7 @@ import {
   stopPad,
   unlockAudio,
 } from '../audio/sampler'
+import { mergeRestoredSamples } from '../session/restoreMerge'
 import {
   deleteStoredSample,
   getAllStoredSamples,
@@ -87,6 +88,9 @@ export function PadGrid({
   const onSessionStatusRef = useRef(onSessionStatus)
   onSessionStatusRef.current = onSessionStatus
 
+  /** Non-null while restore is in flight; records load/clear that must win. */
+  const restoreEditsRef = useRef<Map<number, PadSample | null> | null>(null)
+
   const setPadError = (padNumber: number, message: string | null) => {
     setErrors((prev) => {
       const next = new Map(prev)
@@ -146,9 +150,10 @@ export function PadGrid({
     })
   }, [onRegisterTriggers])
 
-  // Restore samples from IndexedDB on mount.
+  // Restore samples from IndexedDB on mount (decode must not wait on unlock).
   useEffect(() => {
     let cancelled = false
+    restoreEditsRef.current = new Map()
     onSessionStatusRef.current?.('restoring')
 
     void (async () => {
@@ -156,19 +161,23 @@ export function PadGrid({
         const stored = await getAllStoredSamples()
         if (cancelled) return
 
-        const next = new Map<number, PadSample>()
+        const restored = new Map<number, PadSample>()
         let failed = 0
         for (const row of stored) {
           if (!Number.isInteger(row.pad) || row.pad < 1 || row.pad > 16) continue
           try {
             const buffer = await decodeAudioArrayBuffer(row.data)
-            next.set(row.pad, { filename: row.filename, buffer })
+            restored.set(row.pad, { filename: row.filename, buffer })
           } catch {
             failed += 1
           }
         }
 
         if (cancelled) return
+
+        const edits = restoreEditsRef.current
+        restoreEditsRef.current = null
+        const next = mergeRestoredSamples(restored, edits)
         setSamples(next)
 
         if (failed > 0) {
@@ -182,9 +191,10 @@ export function PadGrid({
             `Restored ${next.size} sample${next.size === 1 ? '' : 's'}`,
           )
         } else {
-          onSessionStatusRef.current?.('idle')
+          onSessionStatusRef.current?.('saved')
         }
       } catch (err) {
+        restoreEditsRef.current = null
         if (cancelled) return
         const message =
           err instanceof Error ? err.message : 'Could not restore session'
@@ -194,6 +204,7 @@ export function PadGrid({
 
     return () => {
       cancelled = true
+      restoreEditsRef.current = null
     }
   }, [])
 
@@ -215,9 +226,12 @@ export function PadGrid({
           data: data.slice(0),
         })
 
+        const sample = { filename: file.name, buffer }
+        restoreEditsRef.current?.set(padNumber, sample)
+
         setSamples((prev) => {
           const next = new Map(prev)
-          next.set(padNumber, { filename: file.name, buffer })
+          next.set(padNumber, sample)
           return next
         })
         setPadError(padNumber, null)
@@ -233,6 +247,8 @@ export function PadGrid({
 
   const clearPad = (padNumber: number) => {
     stopPad(padNumber)
+    restoreEditsRef.current?.set(padNumber, null)
+
     setSamples((prev) => {
       if (!prev.has(padNumber)) return prev
       const next = new Map(prev)

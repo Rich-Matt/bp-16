@@ -74,3 +74,8 @@ Left alone on purpose: UI layout, keyboard map, load/clear flow, same-pad cut / 
 - Auto-save on load/replace/clear; header shows Restoring / Saving / Saved / storage errors
 - Missing preferred device: warn and fall back to all inputs until it returns
 - No kits/project manager UI
+
+### M5.1 fix — restore vs AudioContext unlock
+
+- **Bug:** Restore called `decodeAudioArrayBuffer` → `unlockAudio()` → `await resume()`. With no user gesture, Chrome leaves the context suspended and `resume()` stays pending, so pads stayed empty until a gesture (e.g. drag-drop) unblocked decode and then all samples appeared at once.
+- **Fix:** Decode uses the shared context **without** resuming; only playback unlocks audio. Restore merges any load/clear that happened mid-restore so user edits are not wiped.
