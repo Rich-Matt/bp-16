@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   decodeAudioFile,
+  isAudioRunning,
   playPad,
   stopPad,
   unlockAudio,
@@ -72,10 +73,19 @@ export function PadGrid() {
       return next
     })
 
+    const sample = samplesRef.current.get(padNumber)
+    if (!sample) return
+
+    // Fast path: context already unlocked — play in this event turn.
+    if (isAudioRunning()) {
+      playPad(padNumber, sample.buffer)
+      return
+    }
+
     void unlockAudio()
       .then(() => {
-        const sample = samplesRef.current.get(padNumber)
-        if (sample) playPad(padNumber, sample.buffer)
+        const current = samplesRef.current.get(padNumber)
+        if (current) playPad(padNumber, current.buffer)
       })
       .catch(() => {
         // Autoplay / resume can fail; visual feedback still works.

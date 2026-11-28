@@ -27,6 +27,10 @@ npm run build
 npm run preview
 ```
 
+## Design notes
+
+See [docs/design-evolution](./docs/design-evolution/) for stack, pad layout, and audio policy decisions.
+
 ## License
 
 MIT — see [LICENSE](./LICENSE).

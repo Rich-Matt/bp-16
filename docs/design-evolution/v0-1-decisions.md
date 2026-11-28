@@ -1,0 +1,47 @@
+# v0.1 decisions
+
+Living notes for the early POC. Not a full design system.
+
+## Stack
+
+- Vite + TypeScript + React + plain CSS
+- Raw Web Audio API and (later) Web MIDI — no Tone.js / audio frameworks
+- Chrome on macOS as the target runtime
+- Public GitHub repo `Rich-Matt/bp-16`, MIT
+
+## Pad layout
+
+- 4×4 grid matching Akai MPD218 feel
+- Numbering bottom-left → top-right: bottom row 1–4, then 5–8, 9–12, top 13–16
+- Keyboard map mirrors the on-screen layout (Z X C V · A S D F · Q W E R · 1 2 3 4)
+
+## Prototype look
+
+- Functional industrial UI, not final branding
+- Neutral grey surfaces, dark pads, orange active / drag-over states
+- Simple monospace / technical typography
+
+## Audio policy
+
+- Same-pad retrigger **cuts** the previous voice on that pad
+- Different pads **layer** (polyphony)
+- Decode samples ahead into `AudioBuffer`s; unlock `AudioContext` on first user gesture
+- Prefer wired USB over Bluetooth for lower latency when using hardware later
+
+## M2 sample UX
+
+- Drag-drop WAV/MP3 onto a pad, or use Load (file picker)
+- Show filename; Clear removes the sample
+- Visual states: empty, loaded, drag-over, triggered; decode errors shown on the pad
+- No sample assets shipped in the repo (Matt tests with local packs such as XR10)
+
+## M3 — Web Audio hardening
+
+What we changed and why:
+
+1. **Sync play after unlock** — Once the context is running, hits play in the same event turn instead of awaiting `resume()` every time (extra promise latency).
+2. **Short fade on cut** — Same-pad stop uses an ~8ms gain ramp so hard `stop()` doesn’t click.
+3. **Voice cleanup** — Each voice is a buffer source + gain; nodes disconnect when the voice ends or is cut.
+4. **Poly headroom** — Per-voice gain ~0.85 so a few layered pads are less likely to clip the destination.
+
+Left alone on purpose: UI layout, keyboard map, load/clear flow, same-pad cut / cross-pad poly policy, no master bus redesign, no MIDI.
