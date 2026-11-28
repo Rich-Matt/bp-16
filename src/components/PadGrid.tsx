@@ -1,4 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  decodeAudioFile,
+  playPad,
+  stopPad,
+  unlockAudio,
+} from '../audio/sampler'
 import { Pad } from './Pad'
 import './PadGrid.css'
 
@@ -30,10 +36,33 @@ const KEY_TO_PAD: Record<string, number> = {
   v: 4,
 }
 
+type PadSample = {
+  filename: string
+  buffer: AudioBuffer
+}
+
 export function PadGrid() {
   const [activePads, setActivePads] = useState<ReadonlySet<number>>(
     () => new Set(),
   )
+  const [samples, setSamples] = useState<ReadonlyMap<number, PadSample>>(
+    () => new Map(),
+  )
+  const [errors, setErrors] = useState<ReadonlyMap<number, string>>(
+    () => new Map(),
+  )
+
+  const samplesRef = useRef(samples)
+  samplesRef.current = samples
+
+  const setPadError = (padNumber: number, message: string | null) => {
+    setErrors((prev) => {
+      const next = new Map(prev)
+      if (message === null) next.delete(padNumber)
+      else next.set(padNumber, message)
+      return next
+    })
+  }
 
   const triggerStart = (padNumber: number) => {
     setActivePads((prev) => {
@@ -42,6 +71,15 @@ export function PadGrid() {
       next.add(padNumber)
       return next
     })
+
+    void unlockAudio()
+      .then(() => {
+        const sample = samplesRef.current.get(padNumber)
+        if (sample) playPad(padNumber, sample.buffer)
+      })
+      .catch(() => {
+        // Autoplay / resume can fail; visual feedback still works.
+      })
   }
 
   const triggerEnd = (padNumber: number) => {
@@ -51,6 +89,35 @@ export function PadGrid() {
       next.delete(padNumber)
       return next
     })
+  }
+
+  const loadFile = (padNumber: number, file: File) => {
+    void (async () => {
+      try {
+        const buffer = await decodeAudioFile(file)
+        setSamples((prev) => {
+          const next = new Map(prev)
+          next.set(padNumber, { filename: file.name, buffer })
+          return next
+        })
+        setPadError(padNumber, null)
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'Could not load sample'
+        setPadError(padNumber, message)
+      }
+    })()
+  }
+
+  const clearPad = (padNumber: number) => {
+    stopPad(padNumber)
+    setSamples((prev) => {
+      if (!prev.has(padNumber)) return prev
+      const next = new Map(prev)
+      next.delete(padNumber)
+      return next
+    })
+    setPadError(padNumber, null)
   }
 
   useEffect(() => {
@@ -104,10 +171,13 @@ export function PadGrid() {
         <Pad
           key={padNumber}
           number={padNumber}
-          isEmpty
+          filename={samples.get(padNumber)?.filename ?? null}
+          error={errors.get(padNumber) ?? null}
           isActive={activePads.has(padNumber)}
           onTriggerStart={triggerStart}
           onTriggerEnd={triggerEnd}
+          onLoadFile={loadFile}
+          onClear={clearPad}
         />
       ))}
     </div>

@@ -1,28 +1,23 @@
 .pad {
   --pad-bg: #1a1a1a;
+  --pad-bg-loaded: #222;
   --pad-bg-active: #ff6a00;
+  --pad-bg-drag: #2a2218;
   --pad-border: #2e2e2e;
+  --pad-border-loaded: #3a3a3a;
   --pad-text: #9a9a9a;
   --pad-text-active: #1a1a1a;
 
   position: relative;
   aspect-ratio: 1;
   width: 100%;
-  margin: 0;
-  padding: 0.55rem;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
   border: 1px solid var(--pad-border);
   border-radius: 2px;
   background: var(--pad-bg);
   color: var(--pad-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  user-select: none;
-  touch-action: manipulation;
+  overflow: hidden;
   transition:
     background-color 60ms linear,
     color 60ms linear,
@@ -30,13 +25,16 @@
     box-shadow 60ms linear;
 }
 
-.pad:hover {
-  border-color: #4a4a4a;
+.pad--loaded {
+  background: var(--pad-bg-loaded);
+  border-color: var(--pad-border-loaded);
+  color: #c8c8c8;
 }
 
-.pad:focus-visible {
-  outline: 2px solid #ff6a00;
-  outline-offset: 2px;
+.pad--drag-over {
+  background: var(--pad-bg-drag);
+  border-color: #ff6a00;
+  box-shadow: inset 0 0 0 1px #ff6a00;
 }
 
 .pad--active {
@@ -44,6 +42,36 @@
   border-color: #ff8a33;
   color: var(--pad-text-active);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.pad--error:not(.pad--active):not(.pad--drag-over) {
+  border-color: #a33;
+}
+
+.pad__hit {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem 0.55rem 0.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.35rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.pad__hit:focus-visible {
+  outline: 2px solid #ff6a00;
+  outline-offset: -2px;
 }
 
 .pad__number {
@@ -55,15 +83,78 @@
 }
 
 .pad__status {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
   font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
-  font-size: clamp(0.55rem, 1.8vw, 0.68rem);
+  font-size: clamp(0.5rem, 1.6vw, 0.65rem);
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  opacity: 0.75;
-  line-height: 1;
+  opacity: 0.8;
+  line-height: 1.25;
+  word-break: break-all;
+}
+
+.pad--error .pad__status {
+  color: #ff8a8a;
+  text-transform: none;
+  letter-spacing: 0.02em;
 }
 
 .pad--active .pad__status {
-  opacity: 0.9;
+  opacity: 0.95;
+  color: inherit;
+}
+
+.pad__actions {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 0.4rem 0.4rem;
+}
+
+.pad__action {
+  flex: 1;
+  margin: 0;
+  padding: 0.2rem 0.3rem;
+  border: 1px solid #3a3a3a;
+  border-radius: 1px;
+  background: #141414;
+  color: #8a8a8a;
+  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: clamp(0.5rem, 1.5vw, 0.6rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pad__action:hover {
+  border-color: #5a5a5a;
+  color: #c0c0c0;
+}
+
+.pad__action:focus-visible {
+  outline: 2px solid #ff6a00;
+  outline-offset: 1px;
+}
+
+.pad--active .pad__action {
+  border-color: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.2);
+  color: rgba(26, 26, 26, 0.85);
+}
+
+.pad__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
