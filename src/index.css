@@ -12,9 +12,9 @@ body,
 }
 
 body {
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   line-height: 1.5;
-  color: #d0d0d0;
-  background: #2a2a2a;
+  color: #ebe9ce;
+  background: #292820;
   -webkit-font-smoothing: antialiased;
 }

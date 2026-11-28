@@ -1,6 +1,6 @@
 .pad-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.4rem, 1.5vw, 0.75rem);
+  gap: clamp(0.35rem, 1.2vw, 0.55rem);
   width: 100%;
 }

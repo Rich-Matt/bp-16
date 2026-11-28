@@ -1,47 +1,63 @@
 .midi {
-  flex: 1 1 28rem;
-  width: min(100%, 40rem);
-  min-width: min(100%, 28rem);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid rgba(235, 233, 206, 0.35);
+  border-radius: 0;
+  background: #323128;
+  color: #ebe9ce;
+}
+
+.midi__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #ebe9ce;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
+  font-size: clamp(0.58rem, 1.5vw, 0.7rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+}
+
+.midi__toggle:hover {
+  background: rgba(235, 233, 206, 0.04);
+}
+
+.midi__toggle:focus-visible {
+  outline: 2px solid #ebe9ce;
+  outline-offset: -2px;
+}
+
+.midi__chevron {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.midi__body {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 0.85rem 0.9rem 1rem;
-  border: 1px solid #3a3a3a;
-  border-radius: 2px;
-  background: #1f1f1f;
-  color: #b8b8b8;
-}
-
-@media (max-width: 900px) {
-  .midi {
-    flex: none;
-    width: min(100%, 40rem);
-    min-width: 0;
-  }
-}
-
-.midi__header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.midi__title {
-  margin: 0;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #e0e0e0;
+  padding: 0 0.85rem 1rem;
+  border-top: 1px solid rgba(235, 233, 206, 0.2);
 }
 
 .midi__note {
-  margin: 0;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  margin: 0.55rem 0 0;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   font-size: 0.65rem;
   letter-spacing: 0.04em;
-  color: #6a6a6a;
+  color: rgba(235, 233, 206, 0.55);
 }
 
 .midi__toolbar {
@@ -53,25 +69,25 @@
 .midi__button {
   margin: 0;
   padding: 0.35rem 0.65rem;
-  border: 1px solid #3a3a3a;
-  border-radius: 1px;
-  background: #141414;
-  color: #9a9a9a;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  border: 1px solid rgba(235, 233, 206, 0.35);
+  border-radius: 0;
+  background: #292820;
+  color: rgba(235, 233, 206, 0.8);
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   font-size: 0.65rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
 }
 
 .midi__button:hover:not(:disabled) {
-  border-color: #5a5a5a;
-  color: #d0d0d0;
+  border-color: #ebe9ce;
+  color: #ebe9ce;
 }
 
 .midi__button:focus-visible {
-  outline: 2px solid #ff6a00;
+  outline: 2px solid #ebe9ce;
   outline-offset: 1px;
 }
 
@@ -81,14 +97,14 @@
 }
 
 .midi__button--primary {
-  border-color: #5a3a1a;
-  background: #2a1c10;
-  color: #ff8a33;
+  border-color: #e9912e;
+  background: #292820;
+  color: #e9912e;
 }
 
 .midi__button--primary:hover:not(:disabled) {
-  border-color: #ff6a00;
-  color: #ffb070;
+  border-color: #ebe9ce;
+  color: #ebe9ce;
 }
 
 .midi__status {
@@ -106,18 +122,18 @@
 }
 
 .midi__status dt {
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   font-size: 0.55rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6a6a6a;
+  color: rgba(235, 233, 206, 0.45);
 }
 
 .midi__status dd {
   margin: 0;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   font-size: 0.7rem;
-  color: #d0d0d0;
+  color: #ebe9ce;
   word-break: break-word;
 }
 
@@ -131,17 +147,17 @@
 
 .midi__map-help {
   margin: 0;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   font-size: 0.62rem;
   line-height: 1.45;
-  color: #7a7a7a;
+  color: rgba(235, 233, 206, 0.55);
 }
 
 .midi__map-table-scroll {
   max-height: 9rem;
   overflow: auto;
-  border: 1px solid #2e2e2e;
-  background: #161616;
+  border: 1px solid rgba(235, 233, 206, 0.2);
+  background: #292820;
 }
 
 .midi__devices-head,
@@ -154,52 +170,52 @@
 
 .midi__subtitle {
   margin: 0;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   font-size: 0.65rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #8a8a8a;
+  color: rgba(235, 233, 206, 0.7);
 }
 
 .midi__log-cap {
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   font-size: 0.6rem;
-  color: #5a5a5a;
+  color: rgba(235, 233, 206, 0.4);
 }
 
 .midi__filter {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   font-size: 0.6rem;
-  color: #7a7a7a;
+  color: rgba(235, 233, 206, 0.55);
 }
 
 .midi__filter select {
   max-width: 12rem;
   padding: 0.2rem 0.3rem;
-  border: 1px solid #3a3a3a;
-  border-radius: 1px;
-  background: #141414;
-  color: #c8c8c8;
+  border: 1px solid rgba(235, 233, 206, 0.3);
+  border-radius: 0;
+  background: #292820;
+  color: #ebe9ce;
   font: inherit;
 }
 
 .midi__filter select:focus-visible {
-  outline: 2px solid #ff6a00;
+  outline: 2px solid #ebe9ce;
   outline-offset: 1px;
 }
 
 .midi__empty {
   margin: 0;
   padding: 0.55rem 0.6rem;
-  border: 1px dashed #333;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  border: 1px dashed rgba(235, 233, 206, 0.25);
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   font-size: 0.65rem;
   line-height: 1.45;
-  color: #6a6a6a;
+  color: rgba(235, 233, 206, 0.5);
 }
 
 .midi__device-list {
@@ -216,41 +232,41 @@
   flex-direction: column;
   gap: 0.1rem;
   padding: 0.4rem 0.5rem;
-  border: 1px solid #2e2e2e;
-  background: #181818;
+  border: 1px solid rgba(235, 233, 206, 0.15);
+  background: #292820;
 }
 
 .midi__device-name {
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   font-size: 0.7rem;
-  color: #e0e0e0;
+  color: #ebe9ce;
 }
 
 .midi__device-meta {
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   font-size: 0.58rem;
-  color: #6a6a6a;
+  color: rgba(235, 233, 206, 0.45);
   letter-spacing: 0.04em;
 }
 
 .midi__table-scroll {
   max-height: min(22rem, 45vh);
   overflow: auto;
-  border: 1px solid #2e2e2e;
-  background: #161616;
+  border: 1px solid rgba(235, 233, 206, 0.2);
+  background: #292820;
 }
 
 .midi__table {
   width: 100%;
   border-collapse: collapse;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
   font-size: 0.58rem;
 }
 
 .midi__table th,
 .midi__table td {
   padding: 0.28rem 0.4rem;
-  border-bottom: 1px solid #2a2a2a;
+  border-bottom: 1px solid rgba(235, 233, 206, 0.1);
   text-align: left;
   white-space: nowrap;
 }
@@ -258,23 +274,23 @@
 .midi__table th {
   position: sticky;
   top: 0;
-  background: #1c1c1c;
-  color: #7a7a7a;
-  font-weight: 600;
+  background: #323128;
+  color: rgba(235, 233, 206, 0.5);
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .midi__table td {
-  color: #b8b8b8;
+  color: rgba(235, 233, 206, 0.85);
 }
 
 .midi__table tbody tr:hover td {
-  background: #1c1c1c;
+  background: rgba(235, 233, 206, 0.04);
 }
 
 .midi__raw {
-  color: #8a8a8a;
+  color: rgba(235, 233, 206, 0.55);
 }
 
 @media (max-width: 520px) {
