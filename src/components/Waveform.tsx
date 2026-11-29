@@ -12,11 +12,12 @@ export type WaveformProps = {
 function extractPeaks(buffer: AudioBuffer, bucketCount: number): Float32Array {
   const channel = buffer.getChannelData(0)
   const peaks = new Float32Array(bucketCount * 2)
-  const samplesPerBucket = Math.max(1, Math.floor(channel.length / bucketCount))
+  const length = channel.length
 
   for (let i = 0; i < bucketCount; i++) {
-    const start = i * samplesPerBucket
-    const end = Math.min(channel.length, start + samplesPerBucket)
+    // Proportional boundaries so every sample is covered (no dropped tail).
+    const start = Math.floor((i * length) / bucketCount)
+    const end = Math.floor(((i + 1) * length) / bucketCount)
     let min = 1
     let max = -1
     for (let j = start; j < end; j++) {

@@ -79,16 +79,31 @@ function listInputs(access: MIDIAccess): MidiInputInfo[] {
   return inputs
 }
 
+/** True when the active selection filter would accept messages from a live input. */
+function isListeningConnected(
+  inputs: MidiInputInfo[],
+  selectedInputId: string,
+): boolean {
+  if (selectedInputId === 'all') {
+    return inputs.some((input) => input.state === 'connected')
+  }
+  return inputs.some(
+    (input) => input.id === selectedInputId && input.state === 'connected',
+  )
+}
+
 function pickDeviceLabel(
   inputs: MidiInputInfo[],
   selectedInputId: string,
 ): string | null {
+  if (selectedInputId !== 'all') {
+    const selected = inputs.find(
+      (i) => i.id === selectedInputId && i.state === 'connected',
+    )
+    return selected?.name ?? null
+  }
   const connected = inputs.filter((i) => i.state === 'connected')
   if (connected.length === 0) return null
-  if (selectedInputId !== 'all') {
-    const preferred = connected.find((i) => i.id === selectedInputId)
-    if (preferred) return preferred.name
-  }
   const mpd = connected.find((i) => /mpd218/i.test(i.name))
   if (mpd) return mpd.name
   return connected[0]?.name ?? null
@@ -311,7 +326,7 @@ export function MidiDiagnostics({
   useEffect(() => {
     const connected =
       permission === 'granted' &&
-      inputs.some((input) => input.state === 'connected')
+      isListeningConnected(inputs, selectedInputId)
     onConnectionInfoRef.current?.({
       connected,
       deviceLabel: connected
