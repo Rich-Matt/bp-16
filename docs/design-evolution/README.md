@@ -9,4 +9,4 @@ Lightweight log of product and technical decisions for BP-16. Newest entries at 
 - [v0.1 decisions](./v0-1-decisions.md) — stack, pad layout, prototype look, audio policy, M2–M5.1 (session persistence)
 - [M6.1 Classic visual experiment](./m6-1-classic.md) — Concept A.3 restyle on branch `design/classic` (not merged); screenshot inventory; live demo on GitHub Pages
 - [classic-ui.png](./classic-ui.png) — redistributable Classic UI screenshot used in the README (not vintage instrument refs)
-- [Storybook catalog](./storybook-catalog.md) — lean Classic component / token catalog on `design/storybook` (off Classic; not merged to `main`)
+- [Storybook catalog](./storybook-catalog.md) — **2026-12-01 foundation (Matt approved):** Storybook 10.6 + Vite on `design/storybook` (off Classic); tokens + Pad / Waveform / HeaderStatus / Dividers stories; PR #2 draft — not merged to `main`
