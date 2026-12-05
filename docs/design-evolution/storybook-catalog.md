@@ -51,6 +51,7 @@ Typography: **Archivo Black** (wordmark / pad numbers) · **Space Grotesk** (sta
 | Classic/Pad | PlayEmpty, PlayLoaded, PlayTriggered, EditEmpty, EditLoaded, FourColours, Interactive |
 | Classic/PadGrid | PlayLoaded4x4, EditLoaded4x4, PlayEmpty4x4 |
 | Classic/ModeToggle | PlayDefault, EditActive |
+| Classic/FormFactors | DesktopCentred, PortraitTall, LandscapeWide (I02 proportions) |
 | Classic/Waveform | Empty, Synthetic peaks, OnDark |
 | Classic/HeaderStatus | PlayMidiOffline, EditMidiConnected (+ device label + mode toggle), SessionError |
 | Classic/Dividers | LabelsAndRules (section divider + footer strip) |
