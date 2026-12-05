@@ -4,3 +4,19 @@
   gap: clamp(0.35rem, 1.2vw, 0.55rem);
   width: 100%;
 }
+
+@media (max-width: 900px) {
+  .pad-grid {
+    /* Parent .app__pads is the square; fill it with equal square cells */
+    height: 100%;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.4rem, 1.5vw, 0.65rem);
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 520px) {
+  .pad-grid {
+    gap: clamp(0.35rem, 2vw, 0.5rem);
+  }
+}
