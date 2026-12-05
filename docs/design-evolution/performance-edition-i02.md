@@ -63,7 +63,7 @@ Reference mock: `i02/ref-form-factors-i02.png`.
 | Ref | SHA |
 | --- | --- |
 | Minimal UI approved tip | `8df2b3e` |
-| I02 landscape / responsive | *(tip after this entry)* |
+| I02 landscape / responsive | `1200e01` |
 
 ## Out of scope
 
