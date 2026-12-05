@@ -51,6 +51,19 @@ npm run preview
 
 GitHub Pages builds use `VITE_BASE=/bp-16/` so assets resolve under `https://rich-matt.github.io/bp-16/`.
 
+## Design system catalog (Storybook)
+
+Classic visual tokens and components are documented in a lean Storybook catalog on branch `design/storybook` (off `design/classic` — not merged to `main`).
+
+```bash
+npm install
+npm run storybook
+```
+
+Opens at `http://localhost:6006`. Static build: `npm run build-storybook` → `storybook-static/`.
+
+Stories cover colour/typography tokens, Pad states (empty / loaded via synthetic buffer — no sample packs in git), Waveform, header MIDI status, and technical dividers. See Project Context plan `docs/storybook-design-system-plan.md` and [docs/design-evolution](./docs/design-evolution/).
+
 ## Design notes
 
 See [docs/design-evolution](./docs/design-evolution/) for stack, pad layout, audio policy, and the M6.1 Classic visual experiment (including screenshot inventory). Vintage instrument reference photos used during design stay in Project Context only and are **not** in this repository.

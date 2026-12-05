@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { maybeApplyFactoryKit } from '../audio/factoryKit'
 import {
   decodeAudioArrayBuffer,
   isAudioRunning,
@@ -13,7 +14,7 @@ import {
   getAllStoredSamples,
   putStoredSample,
 } from '../session/sampleStore'
-import { Pad } from './Pad'
+import { Pad, type UiMode } from './Pad'
 import './PadGrid.css'
 
 /** Visual order: top row 13–16 … bottom row 1–4 (MPD218-style). */
@@ -62,12 +63,14 @@ export type PadGridTriggers = {
 }
 
 export type PadGridProps = {
+  mode?: UiMode
   learningPad?: number | null
   onRegisterTriggers?: (triggers: PadGridTriggers) => void
   onSessionStatus?: (status: SessionStatus, detail?: string) => void
 }
 
 export function PadGrid({
+  mode = 'play',
   learningPad = null,
   onRegisterTriggers,
   onSessionStatus,
@@ -191,7 +194,38 @@ export function PadGrid({
             `Restored ${next.size} sample${next.size === 1 ? '' : 's'}`,
           )
         } else {
-          onSessionStatusRef.current?.('saved')
+          // Empty saved session → optional factory kit (no-op until licensed assets).
+          // Never runs when IndexedDB already had samples (hasSavedSession path above).
+          const factory = await maybeApplyFactoryKit(
+            false,
+            async (pad, data, filename) => {
+              const buffer = await decodeAudioArrayBuffer(data)
+              await putStoredSample({
+                pad,
+                filename,
+                mimeType: 'application/octet-stream',
+                data: data.slice(0),
+              })
+              const sample = { filename, buffer }
+              restoreEditsRef.current?.set(pad, sample)
+              setSamples((prev) => {
+                const merged = new Map(prev)
+                merged.set(pad, sample)
+                return merged
+              })
+            },
+          )
+          if (cancelled) return
+          if (factory.status === 'error') {
+            onSessionStatusRef.current?.('error', factory.message)
+          } else if (factory.status === 'loaded') {
+            onSessionStatusRef.current?.(
+              'saved',
+              `Factory kit · ${factory.count} samples`,
+            )
+          } else {
+            onSessionStatusRef.current?.('saved')
+          }
         }
       } catch (err) {
         restoreEditsRef.current = null
@@ -310,9 +344,10 @@ export function PadGrid({
 
   return (
     <div
-      className="pad-grid"
+      className={`pad-grid pad-grid--${mode}`}
       role="group"
       aria-label="BP-16 pad grid, 16 pads"
+      onContextMenu={(event) => event.preventDefault()}
     >
       {PAD_LAYOUT.map((padNumber) => {
         const sample = samples.get(padNumber)
@@ -320,11 +355,12 @@ export function PadGrid({
           <Pad
             key={padNumber}
             number={padNumber}
+            mode={mode}
             filename={sample?.filename ?? null}
             buffer={sample?.buffer ?? null}
             error={errors.get(padNumber) ?? null}
             isActive={activePads.has(padNumber)}
-            isLearning={learningPad === padNumber}
+            isLearning={mode === 'edit' && learningPad === padNumber}
             onTriggerStart={triggerStart}
             onTriggerEnd={triggerEnd}
             onLoadFile={loadFile}

@@ -1,27 +1,14 @@
 .pad-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.35rem, 1.2vw, 0.55rem);
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 1px;
   width: 100%;
-}
-
-@media (max-width: 900px) {
-  .pad-grid {
-    /* Parent .app__pads is the square; fill it with equal square cells */
-    height: 100%;
-    grid-template-rows: repeat(4, minmax(0, 1fr));
-    gap: clamp(0.4rem, 1.5vw, 0.65rem);
-    overflow: hidden;
-  }
-}
-
-@media (max-width: 520px) {
-  .pad-grid {
-    /* Phone: 8×2 fills remaining viewport — square when width allows */
-    height: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(8, minmax(0, 1fr));
-    gap: clamp(0.28rem, 1.4vw, 0.45rem);
-    overflow: hidden;
-  }
+  height: 100%;
+  min-height: 0;
+  background: #1a1914;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }

@@ -8,6 +8,7 @@ import {
   type PadGridTriggers,
   type SessionStatus,
 } from './components/PadGrid'
+import type { UiMode } from './components/Pad'
 import type { ParsedMidiMessage } from './midi/parseMessage'
 import {
   clearPadMapStorage,
@@ -34,6 +35,7 @@ function sessionLabel(status: SessionStatus, detail?: string): string {
 }
 
 function App() {
+  const [uiMode, setUiMode] = useState<UiMode>('play')
   const [padMap, setPadMap] = useState<PadMidiMap>(() => loadPadMap())
   const [learningPad, setLearningPad] = useState<number | null>(null)
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>('idle')
@@ -48,6 +50,8 @@ function App() {
   padMapRef.current = padMap
   const learningPadRef = useRef(learningPad)
   learningPadRef.current = learningPad
+  const uiModeRef = useRef(uiMode)
+  uiModeRef.current = uiMode
 
   const registerTriggers = useCallback((triggers: PadGridTriggers) => {
     triggersRef.current = triggers
@@ -68,7 +72,8 @@ function App() {
   }, [])
 
   const handleMidiMessage = useCallback((message: ParsedMidiMessage) => {
-    if (learningPadRef.current !== null) return
+    // Learn mode only applies in Edit; ignore learn latch during Play.
+    if (uiModeRef.current === 'edit' && learningPadRef.current !== null) return
 
     if (message.type !== 'noteon' && message.type !== 'noteoff') return
     if (message.channel === null || message.note === null) return
@@ -92,6 +97,13 @@ function App() {
     triggers.triggerEnd(pad)
   }, [])
 
+  const setMode = useCallback((mode: UiMode) => {
+    setUiMode(mode)
+    if (mode === 'play') {
+      setLearningPad(null)
+    }
+  }, [])
+
   const midiStatusText = midiInfo.connected
     ? (midiInfo.deviceLabel ?? 'MIDI CONNECTED').toUpperCase()
     : 'MIDI OFFLINE'
@@ -101,7 +113,7 @@ function App() {
       : sessionLabel(sessionStatus, sessionDetail).toUpperCase()
 
   return (
-    <div className="app">
+    <div className={`app app--${uiMode}`}>
       <header className="app__header">
         <div className="app__brand">
           <h1 className="app__title">BP-16</h1>
@@ -109,6 +121,28 @@ function App() {
         </div>
 
         <div className="app__status">
+          <div
+            className="app__mode"
+            role="group"
+            aria-label="Interface mode"
+          >
+            <button
+              type="button"
+              className={`app__mode-btn${uiMode === 'play' ? ' app__mode-btn--active' : ''}`}
+              aria-pressed={uiMode === 'play'}
+              onClick={() => setMode('play')}
+            >
+              Play
+            </button>
+            <button
+              type="button"
+              className={`app__mode-btn${uiMode === 'edit' ? ' app__mode-btn--active' : ''}`}
+              aria-pressed={uiMode === 'edit'}
+              onClick={() => setMode('edit')}
+            >
+              Edit
+            </button>
+          </div>
           <p className="app__midi-line">
             <span>{midiStatusText}</span>
             <span
@@ -140,7 +174,8 @@ function App() {
       <div className="app__main">
         <div className="app__pads">
           <PadGrid
-            learningPad={learningPad}
+            mode={uiMode}
+            learningPad={uiMode === 'edit' ? learningPad : null}
             onRegisterTriggers={registerTriggers}
             onSessionStatus={handleSessionStatus}
           />
@@ -155,11 +190,12 @@ function App() {
 
       <MidiDiagnostics
         padMap={padMap}
-        learningPad={learningPad}
+        learningPad={uiMode === 'edit' ? learningPad : null}
         onPadMapChange={handlePadMapChange}
         onLearningPadChange={setLearningPad}
         onMidiMessage={handleMidiMessage}
         onConnectionInfo={setMidiInfo}
+        visible={uiMode === 'edit'}
       />
     </div>
   )
