@@ -48,12 +48,14 @@ Typography: **Archivo Black** (wordmark / pad numbers) · **Space Grotesk** (sta
 | Story group | Stories / states |
 | --- | --- |
 | Classic/Tokens | Colour, Typography |
-| Classic/Pad | Empty, Loaded (synthetic buffer), Active, Learning, ErrorState, Interactive |
+| Classic/Pad | PlayEmpty, PlayLoaded, PlayTriggered, EditEmpty, EditLoaded, FourColours, Interactive |
+| Classic/PadGrid | PlayLoaded4x4, EditLoaded4x4, PlayEmpty4x4 |
+| Classic/ModeToggle | PlayDefault, EditActive |
 | Classic/Waveform | Empty, Synthetic peaks, OnDark |
-| Classic/HeaderStatus | MidiOffline, MidiConnected (+ device label), SessionError |
+| Classic/HeaderStatus | PlayMidiOffline, EditMidiConnected (+ device label + mode toggle), SessionError |
 | Classic/Dividers | LabelsAndRules (section divider + footer strip) |
 
-Deferred (by design): full PadGrid, MidiDiagnostics interactivity, session/IndexedDB, real MIDI in stories.
+**Minimal Performance pass:** catalog brought onto `design/minimal-performance` (merged from `design/storybook`). Still deferred: MidiDiagnostics interactivity, session/IndexedDB, real MIDI in stories.
 
 ## Relation to Classic / Pages / Project plan
 

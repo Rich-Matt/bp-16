@@ -11,3 +11,4 @@ Lightweight log of product and technical decisions for BP-16. Newest entries at 
 - [classic-ui.png](./classic-ui.png) — redistributable Classic UI screenshot used in the README (not vintage instrument refs)
 - [M6.2 touch tablet / mobile layout](./m6-2-mobile-tablet.md) — bigger square pads ≤900 / ≤520 on `design/classic`; MIDI collapsed-first; not merged to `main`
 - [Storybook catalog](./storybook-catalog.md) — **2026-12-01 foundation (Matt approved):** Storybook 10.6 + Vite on `design/storybook` (off Classic); tokens + Pad / Waveform / HeaderStatus / Dividers stories; PR #2 draft — not merged to `main`
+- [Minimal Performance UI](./minimal-performance.md) — Play/Edit, 4×4 + 1px gutters, touch performance on `design/minimal-performance`; Storybook lean update; **draft PR / no Pages** until Matt reviews

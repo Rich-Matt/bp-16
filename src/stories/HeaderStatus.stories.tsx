@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
+import type { UiMode } from '../components/Pad'
 
 type StatusProps = {
   connected: boolean
   deviceLabel?: string
   sessionText: string
   sessionError?: boolean
+  mode?: UiMode
 }
 
 function HeaderStatus({
@@ -12,7 +15,9 @@ function HeaderStatus({
   deviceLabel,
   sessionText,
   sessionError = false,
+  mode: initialMode = 'play',
 }: StatusProps) {
+  const [mode, setMode] = useState<UiMode>(initialMode)
   const midiStatusText = connected
     ? (deviceLabel ?? 'MIDI CONNECTED').toUpperCase()
     : 'MIDI OFFLINE'
@@ -27,6 +32,24 @@ function HeaderStatus({
           <p className="app__subtitle">Digital Rhythm Sampler</p>
         </div>
         <div className="app__status">
+          <div className="app__mode" role="group" aria-label="Interface mode">
+            <button
+              type="button"
+              className={`app__mode-btn${mode === 'play' ? ' app__mode-btn--active' : ''}`}
+              aria-pressed={mode === 'play'}
+              onClick={() => setMode('play')}
+            >
+              Play
+            </button>
+            <button
+              type="button"
+              className={`app__mode-btn${mode === 'edit' ? ' app__mode-btn--active' : ''}`}
+              aria-pressed={mode === 'edit'}
+              onClick={() => setMode('edit')}
+            >
+              Edit
+            </button>
+          </div>
           <p className="app__midi-line">
             <span>{midiStatusText}</span>
             <span
@@ -61,18 +84,20 @@ export default meta
 
 type Story = StoryObj<typeof HeaderStatus>
 
-export const MidiOffline: Story = {
+export const PlayMidiOffline: Story = {
   args: {
     connected: false,
     sessionText: 'READY',
+    mode: 'play',
   },
 }
 
-export const MidiConnected: Story = {
+export const EditMidiConnected: Story = {
   args: {
     connected: true,
     deviceLabel: 'MPD218 Port A',
     sessionText: '16 PADS / SAVED',
+    mode: 'edit',
   },
 }
 
@@ -81,5 +106,6 @@ export const SessionError: Story = {
     connected: false,
     sessionText: 'Storage error',
     sessionError: true,
+    mode: 'play',
   },
 }

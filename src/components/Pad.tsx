@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { Waveform } from './Waveform'
 import './Pad.css'
 
@@ -19,8 +19,11 @@ function rowToneForPad(padNumber: number): PadRowTone {
   return 'cream'
 }
 
+export type UiMode = 'play' | 'edit'
+
 export type PadProps = {
   number: number
+  mode?: UiMode
   isActive: boolean
   isLearning?: boolean
   filename: string | null
@@ -41,6 +44,7 @@ function displayName(filename: string | null, error: string | null): string {
 
 export function Pad({
   number,
+  mode = 'play',
   isActive,
   isLearning = false,
   filename,
@@ -54,8 +58,11 @@ export function Pad({
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragOver, setDragOver] = useState(false)
   const dragDepth = useRef(0)
+  /** Active pointer ids on this pad — supports multi-touch + blocks ghost clicks. */
+  const activePointers = useRef<Set<number>>(new Set())
 
   const isEmpty = filename === null
+  const isEdit = mode === 'edit'
   const tone = rowToneForPad(number)
   const padColor = PAD_ROW_COLORS[tone]
   const label = displayName(filename, error)
@@ -69,6 +76,7 @@ export function Pad({
     'pad',
     `pad--${tone}`,
     isEmpty ? 'pad--empty' : 'pad--loaded',
+    isEdit ? 'pad--edit' : 'pad--play',
     isActive ? 'pad--active' : '',
     isLearning ? 'pad--learning' : '',
     dragOver ? 'pad--drag-over' : '',
@@ -84,12 +92,41 @@ export function Pad({
 
   const padLabel = String(number).padStart(2, '0')
 
+  const beginPointer = (event: PointerEvent<HTMLButtonElement>) => {
+    // Ignore non-primary mouse buttons; touch/pen have button 0.
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    // Suppress compatibility mouse events after touch (prevents double-fire).
+    event.preventDefault()
+    if (activePointers.current.has(event.pointerId)) return
+    activePointers.current.add(event.pointerId)
+    event.currentTarget.setPointerCapture(event.pointerId)
+    onTriggerStart(number)
+  }
+
+  const endPointer = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!activePointers.current.has(event.pointerId)) return
+    activePointers.current.delete(event.pointerId)
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+    // Keep pad lit while another finger is still down on this pad.
+    if (activePointers.current.size === 0) {
+      onTriggerEnd(number)
+    }
+  }
+
   return (
     <div
       className={className}
       data-pad={number}
       style={{ '--pad-row': padColor } as CSSProperties}
+      onContextMenu={(event) => {
+        event.preventDefault()
+      }}
       onDragEnter={(event) => {
+        if (!isEdit && mode === 'play') {
+          // Desktop Play still allows drag-drop load per brief.
+        }
         event.preventDefault()
         event.stopPropagation()
         dragDepth.current += 1
@@ -120,14 +157,16 @@ export function Pad({
         className="pad__hit"
         aria-label={ariaLabel}
         aria-pressed={isActive}
-        onPointerDown={(event) => {
-          if (event.button !== 0) return
-          event.currentTarget.setPointerCapture(event.pointerId)
-          onTriggerStart(number)
+        onPointerDown={beginPointer}
+        onPointerUp={endPointer}
+        onPointerCancel={endPointer}
+        onLostPointerCapture={(event) => {
+          if (!activePointers.current.has(event.pointerId)) return
+          activePointers.current.delete(event.pointerId)
+          if (activePointers.current.size === 0) {
+            onTriggerEnd(number)
+          }
         }}
-        onPointerUp={() => onTriggerEnd(number)}
-        onPointerCancel={() => onTriggerEnd(number)}
-        onLostPointerCapture={() => onTriggerEnd(number)}
         onKeyDown={(event) => {
           if (event.key !== ' ' && event.key !== 'Enter') return
           event.preventDefault()
@@ -139,7 +178,10 @@ export function Pad({
           event.preventDefault()
           onTriggerEnd(number)
         }}
-        onBlur={() => onTriggerEnd(number)}
+        onBlur={() => {
+          activePointers.current.clear()
+          onTriggerEnd(number)
+        }}
       >
         <div className="pad__top">
           <span className="pad__number">{padLabel}</span>
@@ -148,7 +190,6 @@ export function Pad({
             aria-hidden
           />
         </div>
-        <div className="pad__rule" aria-hidden />
         <div className="pad__wave">
           <Waveform buffer={isEmpty || error ? null : buffer} color="#292820" />
         </div>
@@ -157,25 +198,27 @@ export function Pad({
         </span>
       </button>
 
-      <div className="pad__actions">
-        <button
-          type="button"
-          className="pad__action pad__action--load"
-          aria-label={`Load sample onto pad ${number}`}
-          onClick={() => inputRef.current?.click()}
-        >
-          Load
-        </button>
-        <button
-          type="button"
-          className="pad__action pad__action--clear"
-          aria-label={`Clear sample from pad ${number}`}
-          onClick={() => onClear(number)}
-          disabled={isEmpty}
-        >
-          Clear
-        </button>
-      </div>
+      {isEdit ? (
+        <div className="pad__actions">
+          <button
+            type="button"
+            className="pad__action pad__action--load"
+            aria-label={`Load sample onto pad ${number}`}
+            onClick={() => inputRef.current?.click()}
+          >
+            Load
+          </button>
+          <button
+            type="button"
+            className="pad__action pad__action--clear"
+            aria-label={`Clear sample from pad ${number}`}
+            onClick={() => onClear(number)}
+            disabled={isEmpty}
+          >
+            Clear
+          </button>
+        </div>
+      ) : null}
 
       <input
         ref={inputRef}
