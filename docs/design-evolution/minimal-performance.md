@@ -39,7 +39,7 @@ Dark charcoal typography on all four pad colours (including red).
 | --- | --- | --- |
 | Classic tip (recoverable / Pages) | `d41f6d9` | Pre-change baseline |
 | Storybook merge onto this branch | `02b1724` | Brings lean catalog forward |
-| Minimal Performance implementation | `56e28ff` | App + Storybook + this log |
+| Minimal Performance implementation | `ff64df1` | App + Storybook + this log |
 
 ## Screenshots (Project store)
 
