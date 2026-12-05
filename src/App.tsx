@@ -1,5 +1,8 @@
 import { useCallback, useRef, useState } from 'react'
-import { MidiDiagnostics } from './components/MidiDiagnostics'
+import {
+  MidiDiagnostics,
+  type MidiConnectionInfo,
+} from './components/MidiDiagnostics'
 import {
   PadGrid,
   type PadGridTriggers,
@@ -26,7 +29,7 @@ function sessionLabel(status: SessionStatus, detail?: string): string {
     case 'error':
       return detail ?? 'Storage error'
     default:
-      return 'Session ready'
+      return 'Ready'
   }
 }
 
@@ -35,6 +38,11 @@ function App() {
   const [learningPad, setLearningPad] = useState<number | null>(null)
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>('idle')
   const [sessionDetail, setSessionDetail] = useState<string | undefined>()
+  const [midiInfo, setMidiInfo] = useState<MidiConnectionInfo>({
+    connected: false,
+    deviceLabel: null,
+    mappedCount: 0,
+  })
   const triggersRef = useRef<PadGridTriggers | null>(null)
   const padMapRef = useRef(padMap)
   padMapRef.current = padMap
@@ -84,18 +92,50 @@ function App() {
     triggers.triggerEnd(pad)
   }, [])
 
+  const midiStatusText = midiInfo.connected
+    ? (midiInfo.deviceLabel ?? 'MIDI CONNECTED').toUpperCase()
+    : 'MIDI OFFLINE'
+  const mappedLine =
+    midiInfo.mappedCount > 0
+      ? `${midiInfo.mappedCount} PADS / ${sessionLabel(sessionStatus, sessionDetail).toUpperCase()}`
+      : sessionLabel(sessionStatus, sessionDetail).toUpperCase()
+
   return (
     <div className="app">
       <header className="app__header">
-        <h1 className="app__title">BP-16</h1>
-        <p className="app__subtitle">Sample pads</p>
-        <p
-          className={`app__session${sessionStatus === 'error' ? ' app__session--error' : ''}`}
-          aria-live="polite"
-        >
-          {sessionLabel(sessionStatus, sessionDetail)}
-        </p>
+        <div className="app__brand">
+          <h1 className="app__title">BP-16</h1>
+          <p className="app__subtitle">Digital Rhythm Sampler</p>
+        </div>
+
+        <div className="app__status">
+          <p className="app__midi-line">
+            <span>{midiStatusText}</span>
+            <span
+              className={`app__midi-led${midiInfo.connected ? ' app__midi-led--on' : ''}`}
+              aria-hidden
+            />
+          </p>
+          <p
+            className={`app__session${sessionStatus === 'error' ? ' app__session--error' : ''}`}
+            aria-live="polite"
+          >
+            {mappedLine}
+          </p>
+          <div className="app__swatch" aria-hidden>
+            <span className="app__swatch-chip app__swatch-chip--red" />
+            <span className="app__swatch-chip app__swatch-chip--orange" />
+            <span className="app__swatch-chip app__swatch-chip--yellow" />
+            <span className="app__swatch-chip app__swatch-chip--cream" />
+          </div>
+        </div>
       </header>
+
+      <div className="app__divider app__divider--labeled">
+        <span>Sample Pads</span>
+        <span className="app__divider-line" />
+        <span>Bank A</span>
+      </div>
 
       <div className="app__main">
         <div className="app__pads">
@@ -104,20 +144,23 @@ function App() {
             onRegisterTriggers={registerTriggers}
             onSessionStatus={handleSessionStatus}
           />
-          <p className="app__hint">
-            Drop WAV/MP3 onto a pad or use Load. Samples and MIDI map restore
-            after refresh. Trigger: click, keys, or mapped MIDI.
-          </p>
         </div>
-
-        <MidiDiagnostics
-          padMap={padMap}
-          learningPad={learningPad}
-          onPadMapChange={handlePadMapChange}
-          onLearningPadChange={setLearningPad}
-          onMidiMessage={handleMidiMessage}
-        />
       </div>
+
+      <footer className="app__footer">
+        <span>Computer Controlled</span>
+        <span className="app__footer-rule" aria-hidden />
+        <span>BP Series / 01</span>
+      </footer>
+
+      <MidiDiagnostics
+        padMap={padMap}
+        learningPad={learningPad}
+        onPadMapChange={handlePadMapChange}
+        onLearningPadChange={setLearningPad}
+        onMidiMessage={handleMidiMessage}
+        onConnectionInfo={setMidiInfo}
+      />
     </div>
   )
 }

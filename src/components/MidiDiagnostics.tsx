@@ -39,12 +39,19 @@ type MidiLogEntry = {
   raw: string
 }
 
+export type MidiConnectionInfo = {
+  connected: boolean
+  deviceLabel: string | null
+  mappedCount: number
+}
+
 export type MidiDiagnosticsProps = {
   padMap: PadMidiMap
   learningPad: number | null
   onPadMapChange: (map: PadMidiMap) => void
   onLearningPadChange: (pad: number | null) => void
   onMidiMessage?: (message: ParsedMidiMessage) => void
+  onConnectionInfo?: (info: MidiConnectionInfo) => void
 }
 
 function formatTime(date: Date): string {
@@ -72,12 +79,43 @@ function listInputs(access: MIDIAccess): MidiInputInfo[] {
   return inputs
 }
 
+/** True when the active selection filter would accept messages from a live input. */
+function isListeningConnected(
+  inputs: MidiInputInfo[],
+  selectedInputId: string,
+): boolean {
+  if (selectedInputId === 'all') {
+    return inputs.some((input) => input.state === 'connected')
+  }
+  return inputs.some(
+    (input) => input.id === selectedInputId && input.state === 'connected',
+  )
+}
+
+function pickDeviceLabel(
+  inputs: MidiInputInfo[],
+  selectedInputId: string,
+): string | null {
+  if (selectedInputId !== 'all') {
+    const selected = inputs.find(
+      (i) => i.id === selectedInputId && i.state === 'connected',
+    )
+    return selected?.name ?? null
+  }
+  const connected = inputs.filter((i) => i.state === 'connected')
+  if (connected.length === 0) return null
+  const mpd = connected.find((i) => /mpd218/i.test(i.name))
+  if (mpd) return mpd.name
+  return connected[0]?.name ?? null
+}
+
 export function MidiDiagnostics({
   padMap,
   learningPad,
   onPadMapChange,
   onLearningPadChange,
   onMidiMessage,
+  onConnectionInfo,
 }: MidiDiagnosticsProps) {
   const [permission, setPermission] = useState<MidiPermission>(() =>
     typeof navigator !== 'undefined' && 'requestMIDIAccess' in navigator
@@ -92,6 +130,7 @@ export function MidiDiagnostics({
   )
   const [copyStatus, setCopyStatus] = useState<string | null>(null)
   const [deviceWarning, setDeviceWarning] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState(false)
 
   const accessRef = useRef<MIDIAccess | null>(null)
   const handlersRef = useRef(new Map<string, (event: MIDIMessageEvent) => void>())
@@ -113,6 +152,9 @@ export function MidiDiagnostics({
 
   const onLearningPadChangeRef = useRef(onLearningPadChange)
   onLearningPadChangeRef.current = onLearningPadChange
+
+  const onConnectionInfoRef = useRef(onConnectionInfo)
+  onConnectionInfoRef.current = onConnectionInfo
 
   const applyPreferredInput = (nextInputs: MidiInputInfo[]) => {
     const preferred = loadPreferredMidiInputId()
@@ -279,6 +321,21 @@ export function MidiDiagnostics({
     }
   }, [])
 
+  const mappedCount = mappedPadCount(padMap)
+
+  useEffect(() => {
+    const connected =
+      permission === 'granted' &&
+      isListeningConnected(inputs, selectedInputId)
+    onConnectionInfoRef.current?.({
+      connected,
+      deviceLabel: connected
+        ? pickDeviceLabel(inputs, selectedInputId)
+        : null,
+      mappedCount,
+    })
+  }, [permission, inputs, selectedInputId, mappedCount])
+
   const clearLog = () => {
     setLog([])
     setCopyStatus(null)
@@ -316,6 +373,7 @@ export function MidiDiagnostics({
 
   const startLearn = () => {
     onLearningPadChange(1)
+    setExpanded(true)
   }
 
   const cancelLearn = () => {
@@ -327,7 +385,6 @@ export function MidiDiagnostics({
     onPadMapChange({})
   }
 
-  const mappedCount = mappedPadCount(padMap)
   const mapRows = Object.entries(padMap)
     .map(([pad, binding]) => ({
       pad: Number(pad),
@@ -349,215 +406,236 @@ export function MidiDiagnostics({
 
   return (
     <section className="midi" aria-label="MIDI diagnostics">
-      <header className="midi__header">
-        <h2 className="midi__title">MIDI diagnostics</h2>
-        <p className="midi__note">
-          Learn a pad map, then hardware hits trigger virtual pads. CC/pressure
-          ignored for playback.
-        </p>
-      </header>
+      <button
+        type="button"
+        className="midi__toggle"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((prev) => !prev)}
+      >
+        <span>MIDI Diagnostics</span>
+        <span className="midi__chevron" aria-hidden>
+          {expanded ? '▴' : '▾'}
+        </span>
+      </button>
 
-      <div className="midi__toolbar">
-        <button
-          type="button"
-          className="midi__button midi__button--primary"
-          onClick={() => void connectMidi()}
-          disabled={permission === 'unsupported' || permission === 'pending'}
-        >
-          {permission === 'granted' ? 'Reconnect MIDI' : 'Connect MIDI'}
-        </button>
-        <button
-          type="button"
-          className="midi__button"
-          onClick={() => void copyLog()}
-          disabled={log.length === 0}
-        >
-          {copyStatus ?? 'Copy log'}
-        </button>
-        <button
-          type="button"
-          className="midi__button"
-          onClick={clearLog}
-          disabled={log.length === 0}
-        >
-          Clear log
-        </button>
-      </div>
+      {expanded && (
+        <div className="midi__body">
+          <p className="midi__note">
+            Learn a pad map, then hardware hits trigger virtual pads. CC/pressure
+            ignored for playback.
+          </p>
 
-      <dl className="midi__status">
-        <div>
-          <dt>Permission</dt>
-          <dd>{permissionLabel}</dd>
-        </div>
-        <div>
-          <dt>Status</dt>
-          <dd>{statusDetail}</dd>
-        </div>
-      </dl>
-
-      <div className="midi__mapping">
-        <div className="midi__devices-head">
-          <h3 className="midi__subtitle">Pad map</h3>
-          <span className="midi__log-cap">{mappedCount}/16</span>
-        </div>
-
-        <p className="midi__map-help">
-          {learningPad !== null
-            ? `Learning — hit the physical pad for virtual pad ${learningPad} (MPD218 notes are discovered live; channel 10 expected).`
-            : 'No factory note map. Use Learn map, then hit physical pads 1→16 in order (bottom-left → top-right on the MPD).'}
-        </p>
-
-        <div className="midi__toolbar">
-          {learningPad === null ? (
+          <div className="midi__toolbar">
             <button
               type="button"
               className="midi__button midi__button--primary"
-              onClick={startLearn}
-              disabled={permission !== 'granted'}
+              onClick={() => void connectMidi()}
+              disabled={permission === 'unsupported' || permission === 'pending'}
             >
-              {mappedCount > 0 ? 'Re-learn map' : 'Learn map'}
+              {permission === 'granted' ? 'Reconnect MIDI' : 'Connect MIDI'}
             </button>
-          ) : (
             <button
               type="button"
               className="midi__button"
-              onClick={cancelLearn}
+              onClick={() => void copyLog()}
+              disabled={log.length === 0}
             >
-              Cancel learn
+              {copyStatus ?? 'Copy log'}
             </button>
-          )}
-          <button
-            type="button"
-            className="midi__button"
-            onClick={clearMap}
-            disabled={mappedCount === 0 && learningPad === null}
-          >
-            Clear map
-          </button>
-        </div>
-
-        {mapRows.length > 0 && (
-          <div className="midi__map-table-scroll" role="region" aria-label="Pad map">
-            <table className="midi__table">
-              <thead>
-                <tr>
-                  <th scope="col">Pad</th>
-                  <th scope="col">Ch</th>
-                  <th scope="col">Note</th>
-                </tr>
-              </thead>
-              <tbody>
-                {mapRows.map((row) => (
-                  <tr key={row.pad}>
-                    <td>{row.pad}</td>
-                    <td>{row.channel}</td>
-                    <td>{row.note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {permission === 'granted' && (
-        <div className="midi__devices">
-          <div className="midi__devices-head">
-            <h3 className="midi__subtitle">Inputs</h3>
-            <label className="midi__filter">
-              <span>Preferred input</span>
-              <select
-                value={
-                  inputs.some((input) => input.id === selectedInputId)
-                    ? selectedInputId
-                    : 'all'
-                }
-                onChange={(event) => {
-                  const id = event.target.value
-                  setSelectedInputId(id)
-                  savePreferredMidiInputId(id)
-                  setDeviceWarning(null)
-                }}
-              >
-                <option value="all">All inputs</option>
-                {inputs.map((input) => (
-                  <option key={input.id} value={input.id}>
-                    {input.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <button
+              type="button"
+              className="midi__button"
+              onClick={clearLog}
+              disabled={log.length === 0}
+            >
+              Clear log
+            </button>
           </div>
 
-          {deviceWarning && <p className="midi__empty">{deviceWarning}</p>}
+          <dl className="midi__status">
+            <div>
+              <dt>Permission</dt>
+              <dd>{permissionLabel}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{statusDetail}</dd>
+            </div>
+          </dl>
 
-          {inputs.length === 0 ? (
-            <p className="midi__empty">
-              No MIDI inputs. Plug in the MPD218 via USB, then use Reconnect
-              MIDI (or unplug/replug).
+          <div className="midi__mapping">
+            <div className="midi__devices-head">
+              <h3 className="midi__subtitle">Pad map</h3>
+              <span className="midi__log-cap">{mappedCount}/16</span>
+            </div>
+
+            <p className="midi__map-help">
+              {learningPad !== null
+                ? `Learning — hit the physical pad for virtual pad ${learningPad} (MPD218 notes are discovered live; channel 10 expected).`
+                : 'No factory note map. Use Learn map, then hit physical pads 1→16 in order (bottom-left → top-right on the MPD).'}
             </p>
-          ) : (
-            <ul className="midi__device-list">
-              {inputs.map((input) => (
-                <li key={input.id}>
-                  <span className="midi__device-name">{input.name}</span>
-                  <span className="midi__device-meta">
-                    {input.manufacturer} · {input.state}/{input.connection}
-                  </span>
-                </li>
-              ))}
-            </ul>
+
+            <div className="midi__toolbar">
+              {learningPad === null ? (
+                <button
+                  type="button"
+                  className="midi__button midi__button--primary"
+                  onClick={startLearn}
+                  disabled={permission !== 'granted'}
+                >
+                  {mappedCount > 0 ? 'Re-learn map' : 'Learn map'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="midi__button"
+                  onClick={cancelLearn}
+                >
+                  Cancel learn
+                </button>
+              )}
+              <button
+                type="button"
+                className="midi__button"
+                onClick={clearMap}
+                disabled={mappedCount === 0 && learningPad === null}
+              >
+                Clear map
+              </button>
+            </div>
+
+            {mapRows.length > 0 && (
+              <div
+                className="midi__map-table-scroll"
+                role="region"
+                aria-label="Pad map"
+              >
+                <table className="midi__table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Pad</th>
+                      <th scope="col">Ch</th>
+                      <th scope="col">Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {mapRows.map((row) => (
+                      <tr key={row.pad}>
+                        <td>{row.pad}</td>
+                        <td>{row.channel}</td>
+                        <td>{row.note}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {permission === 'granted' && (
+            <div className="midi__devices">
+              <div className="midi__devices-head">
+                <h3 className="midi__subtitle">Inputs</h3>
+                <label className="midi__filter">
+                  <span>Preferred input</span>
+                  <select
+                    value={
+                      inputs.some((input) => input.id === selectedInputId)
+                        ? selectedInputId
+                        : 'all'
+                    }
+                    onChange={(event) => {
+                      const id = event.target.value
+                      setSelectedInputId(id)
+                      savePreferredMidiInputId(id)
+                      setDeviceWarning(null)
+                    }}
+                  >
+                    <option value="all">All inputs</option>
+                    {inputs.map((input) => (
+                      <option key={input.id} value={input.id}>
+                        {input.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              {deviceWarning && <p className="midi__empty">{deviceWarning}</p>}
+
+              {inputs.length === 0 ? (
+                <p className="midi__empty">
+                  No MIDI inputs. Plug in the MPD218 via USB, then use Reconnect
+                  MIDI (or unplug/replug).
+                </p>
+              ) : (
+                <ul className="midi__device-list">
+                  {inputs.map((input) => (
+                    <li key={input.id}>
+                      <span className="midi__device-name">{input.name}</span>
+                      <span className="midi__device-meta">
+                        {input.manufacturer} · {input.state}/{input.connection}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
+
+          <div className="midi__log-wrap">
+            <div className="midi__log-head">
+              <h3 className="midi__subtitle">Incoming messages</h3>
+              <span className="midi__log-cap">
+                {log.length}/{MAX_LOG_ENTRIES}
+              </span>
+            </div>
+
+            {log.length === 0 ? (
+              <p className="midi__empty">
+                No messages yet. Connect MIDI and press pads or knobs.
+              </p>
+            ) : (
+              <div
+                className="midi__table-scroll"
+                role="region"
+                aria-label="MIDI log"
+              >
+                <table className="midi__table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Time</th>
+                      <th scope="col">Input</th>
+                      <th scope="col">Type</th>
+                      <th scope="col">Ch</th>
+                      <th scope="col">Note</th>
+                      <th scope="col">Vel</th>
+                      <th scope="col">CC</th>
+                      <th scope="col">Value</th>
+                      <th scope="col">Raw</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {log.map((entry) => (
+                      <tr key={entry.id}>
+                        <td>{entry.at}</td>
+                        <td title={entry.inputName}>{entry.inputName}</td>
+                        <td>{entry.type}</td>
+                        <td>{entry.channel ?? '—'}</td>
+                        <td>{entry.note ?? '—'}</td>
+                        <td>{entry.velocity ?? '—'}</td>
+                        <td>{entry.controller ?? '—'}</td>
+                        <td>{entry.value ?? '—'}</td>
+                        <td className="midi__raw">{entry.raw}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
       )}
-
-      <div className="midi__log-wrap">
-        <div className="midi__log-head">
-          <h3 className="midi__subtitle">Incoming messages</h3>
-          <span className="midi__log-cap">
-            {log.length}/{MAX_LOG_ENTRIES}
-          </span>
-        </div>
-
-        {log.length === 0 ? (
-          <p className="midi__empty">
-            No messages yet. Connect MIDI and press pads or knobs.
-          </p>
-        ) : (
-          <div className="midi__table-scroll" role="region" aria-label="MIDI log">
-            <table className="midi__table">
-              <thead>
-                <tr>
-                  <th scope="col">Time</th>
-                  <th scope="col">Input</th>
-                  <th scope="col">Type</th>
-                  <th scope="col">Ch</th>
-                  <th scope="col">Note</th>
-                  <th scope="col">Vel</th>
-                  <th scope="col">CC</th>
-                  <th scope="col">Value</th>
-                  <th scope="col">Raw</th>
-                </tr>
-              </thead>
-              <tbody>
-                {log.map((entry) => (
-                  <tr key={entry.id}>
-                    <td>{entry.at}</td>
-                    <td title={entry.inputName}>{entry.inputName}</td>
-                    <td>{entry.type}</td>
-                    <td>{entry.channel ?? '—'}</td>
-                    <td>{entry.note ?? '—'}</td>
-                    <td>{entry.velocity ?? '—'}</td>
-                    <td>{entry.controller ?? '—'}</td>
-                    <td>{entry.value ?? '—'}</td>
-                    <td className="midi__raw">{entry.raw}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
     </section>
   )
 }

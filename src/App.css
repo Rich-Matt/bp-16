@@ -1,97 +1,310 @@
 .app {
+  --bp-bg: #292820;
+  --bp-cream: #ebe9ce;
+  --bp-red: #cb352e;
+  --bp-orange: #e9912e;
+  --bp-yellow: #ded33e;
+  --bp-ink: #292820;
+  --bp-panel: #323128;
+
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(1rem, 3vh, 1.5rem);
-  padding: clamp(1.25rem, 4vh, 2.5rem) clamp(1rem, 3vw, 2rem);
+  align-items: stretch;
+  gap: 0;
+  padding: clamp(0.85rem, 2.5vh, 1.5rem) clamp(1rem, 3.5vw, 2.25rem)
+    clamp(0.85rem, 2.5vh, 1.25rem);
   box-sizing: border-box;
+  max-width: 48rem;
+  margin: 0 auto;
 }
 
 .app__header {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-  text-align: center;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
   flex-shrink: 0;
+  padding-bottom: 0.85rem;
+}
+
+.app__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
 }
 
 .app__title {
   margin: 0;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-family: 'Archivo Black', 'Arial Black', sans-serif;
+  font-size: clamp(2.4rem, 8vw, 3.75rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
   text-transform: uppercase;
-  color: #e8e8e8;
+  color: var(--bp-cream);
 }
 
 .app__subtitle {
   margin: 0;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
-  font-size: 0.75rem;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
+  font-size: clamp(0.62rem, 1.8vw, 0.78rem);
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #7a7a7a;
+  color: var(--bp-cream);
+  opacity: 0.9;
+}
+
+.app__status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.28rem;
+  padding-top: 0.35rem;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.app__midi-line {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
+  font-size: clamp(0.55rem, 1.5vw, 0.68rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bp-cream);
+}
+
+.app__midi-led {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #4a4838;
+  flex-shrink: 0;
+}
+
+.app__midi-led--on {
+  background: #5fdf4a;
+  box-shadow: 0 0 0 1px rgba(95, 223, 74, 0.35);
 }
 
 .app__session {
-  margin: 0.35rem 0 0;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
-  font-size: 0.62rem;
-  letter-spacing: 0.08em;
+  margin: 0;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
+  font-size: clamp(0.5rem, 1.35vw, 0.62rem);
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6a6a6a;
+  color: var(--bp-cream);
+  opacity: 0.75;
 }
 
 .app__session--error {
-  color: #ff8a8a;
+  color: #ff8a7a;
+  opacity: 1;
   text-transform: none;
   letter-spacing: 0.02em;
 }
 
-.app__main {
-  width: min(100%, 72rem);
+.app__swatch {
   display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  justify-content: center;
-  gap: clamp(1rem, 2.5vw, 1.75rem);
+  gap: 0;
+  margin-top: 0.2rem;
+  height: 0.35rem;
+  width: 4.5rem;
 }
 
-.app__pads {
-  flex: 0 1 36rem;
-  width: min(100%, 36rem);
+.app__swatch-chip {
+  flex: 1;
+  height: 100%;
+}
+
+.app__swatch-chip--red {
+  background: var(--bp-red);
+}
+
+.app__swatch-chip--orange {
+  background: var(--bp-orange);
+}
+
+.app__swatch-chip--yellow {
+  background: var(--bp-yellow);
+}
+
+.app__swatch-chip--cream {
+  background: var(--bp-cream);
+}
+
+.app__divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.15rem 0 0.85rem;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
+  font-size: clamp(0.5rem, 1.4vw, 0.62rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bp-cream);
+  opacity: 0.85;
+}
+
+.app__divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--bp-cream);
+  opacity: 0.55;
+}
+
+.app__main {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.85rem;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
-.app__hint {
-  margin: 0;
-  text-align: center;
-  font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
-  font-size: clamp(0.65rem, 1.8vw, 0.75rem);
-  letter-spacing: 0.04em;
-  color: #6a6a6a;
-  line-height: 1.5;
+.app__pads {
+  /* Prefer fitting the viewport when tall enough, but never crush below a
+     usable grid width — short viewports keep ~20rem and scroll vertically. */
+  width: min(100%, max(20rem, calc(100vh - 13.5rem)));
+  max-width: 100%;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
 
+.app__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.95rem 0 0.85rem;
+  font-family: 'Space Grotesk', 'Avenir Next', sans-serif;
+  font-size: clamp(0.5rem, 1.4vw, 0.62rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bp-cream);
+  opacity: 0.8;
+}
+
+.app__footer-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--bp-cream);
+  opacity: 0.45;
+}
+
+/* Tablet: width-led square grid — pads are the instrument when MIDI may be absent */
 @media (max-width: 900px) {
   .app {
-    justify-content: flex-start;
-  }
-
-  .app__main {
-    flex-direction: column;
-    align-items: center;
+    max-width: 40rem;
+    padding: clamp(0.7rem, 2vh, 1.15rem) clamp(0.65rem, 2.5vw, 1.25rem)
+      clamp(0.7rem, 2vh, 1rem);
   }
 
   .app__pads {
-    flex: none;
+    /* Definite square stage: width drives height so 1fr pad rows resolve */
+    width: min(100%, calc(100dvh - 12.5rem));
+    aspect-ratio: 1 / 1;
+    max-width: 100%;
+  }
+
+  .app__divider {
+    margin: 0.1rem 0 0.65rem;
+  }
+
+  .app__footer {
+    margin: 0.75rem 0 0.65rem;
+  }
+}
+
+@media (max-width: 520px) {
+  /* Fit header + 8×2 pad bank + collapsed MIDI in one viewport — no pad scroll */
+  .app {
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    padding: 0.4rem 0.5rem 0.4rem;
+    gap: 0;
+  }
+
+  /* When MIDI expands, allow page scroll past the pad bank */
+  .app:has(.midi__body) {
+    height: auto;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  .app__header {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding-bottom: 0.3rem;
+  }
+
+  .app__title {
+    font-size: clamp(1.45rem, 8vw, 1.85rem);
+  }
+
+  .app__subtitle {
+    font-size: clamp(0.48rem, 2vw, 0.58rem);
+    letter-spacing: 0.16em;
+  }
+
+  .app__status {
+    align-items: flex-end;
+    text-align: right;
+    padding-top: 0.1rem;
+    gap: 0.15rem;
+  }
+
+  .app__midi-line {
+    font-size: clamp(0.48rem, 2vw, 0.58rem);
+  }
+
+  .app__session {
+    font-size: clamp(0.42rem, 1.8vw, 0.52rem);
+  }
+
+  .app__swatch {
+    margin-top: 0.1rem;
+    height: 0.28rem;
+    width: 3.5rem;
+  }
+
+  .app__main {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .app__pads {
+    /* Full width 2-col; height fills leftover chrome (cells may be shorter-than-wide) */
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: auto;
+  }
+
+  .app__divider {
+    margin: 0.05rem 0 0.35rem;
+    font-size: clamp(0.42rem, 1.8vw, 0.52rem);
+  }
+
+  .app__footer {
+    margin: 0.35rem 0 0.3rem;
+    font-size: clamp(0.42rem, 1.8vw, 0.52rem);
   }
 }

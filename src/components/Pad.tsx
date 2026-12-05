@@ -1,5 +1,23 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
+import { Waveform } from './Waveform'
 import './Pad.css'
+
+/** Row colours for Concept A.3 (top→bottom: red, orange, yellow, cream). */
+const PAD_ROW_COLORS = {
+  red: '#CB352E',
+  orange: '#E9912E',
+  yellow: '#DED33E',
+  cream: '#EBE9CE',
+} as const
+
+type PadRowTone = keyof typeof PAD_ROW_COLORS
+
+function rowToneForPad(padNumber: number): PadRowTone {
+  if (padNumber >= 13) return 'red'
+  if (padNumber >= 9) return 'orange'
+  if (padNumber >= 5) return 'yellow'
+  return 'cream'
+}
 
 export type PadProps = {
   number: number
@@ -7,10 +25,18 @@ export type PadProps = {
   isLearning?: boolean
   filename: string | null
   error: string | null
+  buffer: AudioBuffer | null
   onTriggerStart: (padNumber: number) => void
   onTriggerEnd: (padNumber: number) => void
   onLoadFile: (padNumber: number, file: File) => void
   onClear: (padNumber: number) => void
+}
+
+function displayName(filename: string | null, error: string | null): string {
+  if (error) return error
+  if (!filename) return 'EMPTY'
+  const base = filename.replace(/\.[^.]+$/, '')
+  return base.toUpperCase()
 }
 
 export function Pad({
@@ -19,6 +45,7 @@ export function Pad({
   isLearning = false,
   filename,
   error,
+  buffer,
   onTriggerStart,
   onTriggerEnd,
   onLoadFile,
@@ -29,7 +56,9 @@ export function Pad({
   const dragDepth = useRef(0)
 
   const isEmpty = filename === null
-  const statusText = error ?? (isEmpty ? 'Empty' : filename)
+  const tone = rowToneForPad(number)
+  const padColor = PAD_ROW_COLORS[tone]
+  const label = displayName(filename, error)
   const ariaLabel = error
     ? `Pad ${number}, error: ${error}`
     : isEmpty
@@ -38,6 +67,7 @@ export function Pad({
 
   const className = [
     'pad',
+    `pad--${tone}`,
     isEmpty ? 'pad--empty' : 'pad--loaded',
     isActive ? 'pad--active' : '',
     isLearning ? 'pad--learning' : '',
@@ -52,10 +82,13 @@ export function Pad({
     onLoadFile(number, file)
   }
 
+  const padLabel = String(number).padStart(2, '0')
+
   return (
     <div
       className={className}
       data-pad={number}
+      style={{ '--pad-row': padColor } as CSSProperties}
       onDragEnter={(event) => {
         event.preventDefault()
         event.stopPropagation()
@@ -108,31 +141,40 @@ export function Pad({
         }}
         onBlur={() => onTriggerEnd(number)}
       >
-        <span className="pad__number">{number}</span>
-        <span className="pad__status" title={statusText}>
-          {statusText}
+        <div className="pad__top">
+          <span className="pad__number">{padLabel}</span>
+          <span
+            className={`pad__led${isActive ? ' pad__led--on' : ''}`}
+            aria-hidden
+          />
+        </div>
+        <div className="pad__rule" aria-hidden />
+        <div className="pad__wave">
+          <Waveform buffer={isEmpty || error ? null : buffer} color="#292820" />
+        </div>
+        <span className="pad__status" title={label}>
+          {label}
         </span>
       </button>
 
       <div className="pad__actions">
         <button
           type="button"
-          className="pad__action"
+          className="pad__action pad__action--load"
           aria-label={`Load sample onto pad ${number}`}
           onClick={() => inputRef.current?.click()}
         >
           Load
         </button>
-        {!isEmpty && (
-          <button
-            type="button"
-            className="pad__action"
-            aria-label={`Clear sample from pad ${number}`}
-            onClick={() => onClear(number)}
-          >
-            Clear
-          </button>
-        )}
+        <button
+          type="button"
+          className="pad__action pad__action--clear"
+          aria-label={`Clear sample from pad ${number}`}
+          onClick={() => onClear(number)}
+          disabled={isEmpty}
+        >
+          Clear
+        </button>
       </div>
 
       <input

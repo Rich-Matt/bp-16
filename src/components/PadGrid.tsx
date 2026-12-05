@@ -314,20 +314,24 @@ export function PadGrid({
       role="group"
       aria-label="BP-16 pad grid, 16 pads"
     >
-      {PAD_LAYOUT.map((padNumber) => (
-        <Pad
-          key={padNumber}
-          number={padNumber}
-          filename={samples.get(padNumber)?.filename ?? null}
-          error={errors.get(padNumber) ?? null}
-          isActive={activePads.has(padNumber)}
-          isLearning={learningPad === padNumber}
-          onTriggerStart={triggerStart}
-          onTriggerEnd={triggerEnd}
-          onLoadFile={loadFile}
-          onClear={clearPad}
-        />
-      ))}
+      {PAD_LAYOUT.map((padNumber) => {
+        const sample = samples.get(padNumber)
+        return (
+          <Pad
+            key={padNumber}
+            number={padNumber}
+            filename={sample?.filename ?? null}
+            buffer={sample?.buffer ?? null}
+            error={errors.get(padNumber) ?? null}
+            isActive={activePads.has(padNumber)}
+            isLearning={learningPad === padNumber}
+            onTriggerStart={triggerStart}
+            onTriggerEnd={triggerEnd}
+            onLoadFile={loadFile}
+            onClear={clearPad}
+          />
+        )
+      })}
     </div>
   )
 }
