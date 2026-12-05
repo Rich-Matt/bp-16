@@ -183,6 +183,7 @@ export function Pad({
           onTriggerEnd(number)
         }}
       >
+        {/* No pad__rule — number divider removed for Play and Edit (brief). */}
         <div className="pad__top">
           <span className="pad__number">{padLabel}</span>
           <span

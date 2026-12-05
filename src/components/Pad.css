@@ -70,6 +70,20 @@
   justify-content: space-between;
   gap: 0.35rem;
   flex-shrink: 0;
+  /* Minimal Performance: no rule / hairline under the number in Play or Edit */
+  border: 0;
+  border-bottom: 0;
+  box-shadow: none;
+  outline: none;
+  background: transparent;
+}
+
+.pad__top::before,
+.pad__top::after,
+.pad__number::before,
+.pad__number::after {
+  content: none !important;
+  display: none !important;
 }
 
 .pad__number {
@@ -79,6 +93,9 @@
   letter-spacing: 0.02em;
   line-height: 1;
   color: var(--pad-ink);
+  text-decoration: none;
+  border: 0;
+  box-shadow: none;
 }
 
 .pad__led {
@@ -105,7 +122,20 @@
   min-height: 0;
   display: flex;
   align-items: center;
-  padding: 0.05rem 0;
+  padding: 0.15rem 0 0.05rem;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Edit keeps Load/Clear; never reintroduce a number-rule separator */
+.pad--edit .pad__top {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.pad--edit .pad__wave {
+  border-top: 0;
 }
 
 .pad__wave .waveform {

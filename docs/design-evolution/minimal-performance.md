@@ -12,7 +12,7 @@ Refine Classic into a minimal, performance-first instrument: maximum playing sur
 
 | Topic | Choice |
 | --- | --- |
-| Pad chrome | Removed horizontal divider under pad number. Play mode shows number (UL), LED (UR), waveform (centre), sample name (bottom). Flat fills only — no gradients/shadows/textures. |
+| Pad chrome | Removed horizontal divider under pad number in **Play and Edit** (no `.pad__rule`; defensive CSS so Edit Load/Clear layout cannot revive a hairline under the number). Play mode shows number (UL), LED (UR), waveform (centre), sample name (bottom). Flat fills only — no gradients/shadows/textures. |
 | Play / Edit | Compact header toggle; **Play** default. Play hides Load/Clear and MIDI Diagnostics chrome; keeps compact MIDI + Saved in header; desktop drag-drop load still works. Edit reveals Load/Clear (colour-matched) + MIDI Diagnostics; playback still works. |
 | Grid | **4×4 at every viewport** (supersedes phone 2-col). **1px** H+V gutters via grid `gap` + dark stage fill (no extra pad borders). Mobile/tablet: edge-to-edge pads; header/footer keep safe-area insets. Desktop: centred comfortable stage, not extreme wide stretch. Short viewports may scroll rather than crush pads. |
 | Touch | `touch-action: none` on grid/hit; no context menu / text select on pads; pointer capture with multi-pointer tracking; `preventDefault` on pointerdown to block touch→mouse double-fire; mouse, keyboard, MIDI unchanged. |
