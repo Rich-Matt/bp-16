@@ -17,11 +17,11 @@
 
 @media (max-width: 520px) {
   .pad-grid {
-    /* Phone: 8×2 large squares — drop the 4-row square stage */
-    height: auto;
+    /* Phone: 8×2 fills remaining viewport — square when width allows */
+    height: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: none;
-    gap: clamp(0.45rem, 2.5vw, 0.7rem);
-    overflow: visible;
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    gap: clamp(0.28rem, 1.4vw, 0.45rem);
+    overflow: hidden;
   }
 }

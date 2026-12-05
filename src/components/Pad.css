@@ -230,42 +230,44 @@
 
 @media (max-width: 520px) {
   .pad {
-    /* Own square from width — not stretched to fill a 4×4 stage */
-    aspect-ratio: 1 / 1;
-    height: auto;
+    /* Fill 8×2 cell — square when stage is height-led; shorter-than-wide OK */
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 0;
   }
 
   .pad__hit {
-    padding: 0.55rem 0.55rem 0.35rem;
-    gap: 0.35rem;
+    padding: 0.28rem 0.35rem 0.15rem;
+    gap: 0.15rem;
   }
 
   .pad__number {
-    font-size: clamp(1rem, 5.5vw, 1.35rem);
+    font-size: clamp(0.72rem, 3.8vw, 0.95rem);
   }
 
   .pad__led {
-    width: 0.55rem;
-    height: 0.55rem;
+    width: 0.42rem;
+    height: 0.42rem;
   }
 
   .pad__status {
-    font-size: clamp(0.58rem, 3vw, 0.72rem);
+    font-size: clamp(0.45rem, 2.2vw, 0.55rem);
   }
 
   .pad__wave .waveform {
-    max-height: 3.2rem;
+    min-height: 0.65rem;
+    max-height: 1.35rem;
   }
 
   .pad__actions {
-    padding: 0 0.5rem 0.5rem;
-    gap: 0.35rem;
+    padding: 0 0.28rem 0.28rem;
+    gap: 0.25rem;
     flex-shrink: 0;
   }
 
   .pad__action {
-    min-height: 2.5rem;
-    font-size: clamp(0.55rem, 2.8vw, 0.68rem);
-    padding: 0.35rem 0.3rem;
+    min-height: 1.65rem;
+    font-size: clamp(0.45rem, 2.2vw, 0.55rem);
+    padding: 0.2rem 0.2rem;
   }
 }

@@ -14,15 +14,16 @@ Plan (approved, then revised): Project Context `docs/mobile-tablet-layout-plan.m
 | --- | --- | --- |
 | Desktop | default `> 900px` | Unchanged Classic (viewport-height pad width clamp) |
 | Tablet | `max-width: 900px` | Full-width **4×4** square stage; larger type / action min-heights; MIDI toggle slightly taller |
-| Mobile | `max-width: 520px` | Compact header; **8×2** large square pads (2 columns); page scrolls; MIDI collapsed-first |
+| Mobile | `max-width: 520px` | Compact header; **8×2** pads (2 columns) sized to fit one viewport (no pad-bank scroll); MIDI collapsed-first |
 
 ## Decisions
 
-- **Phone ≤520px: 2 columns × 8 rows** of large square pads (Matt: larger hit targets; previous denser 4×4 felt too small on LAN phone preview).
+- **Phone ≤520px: 2 columns × 8 rows** of large pads (Matt: larger hit targets than dense 4×4).
+- **Phone fit-first (Matt follow-up):** all 16 pads + header + essential chrome must fit in one viewport — no page scroll for the pad bank. Prefer square cells when height allows; slightly shorter-than-wide is OK. Collapsed MIDI stays in-chrome; expanded MIDI may scroll.
 - Tablet 521–900px: keep **4×4** square stage (2-col would make impractically tall rows on iPad-width).
 - Desktop `> 900px` unchanged.
-- MIDI Diagnostics remains **collapsed by default** (`useState(false)`); CSS-only taller toggle hit area — no React layout fork.
-- Classic palette / typography / square industrial pads unchanged.
+- MIDI Diagnostics remains **collapsed by default** (`useState(false)`); CSS-only compact toggle on phone — no React layout fork.
+- Classic palette / typography / industrial pads unchanged.
 
 ## Files
 
@@ -34,9 +35,9 @@ Under `media/mobile-tablet/` (not in git):
 
 | File | Shows |
 | --- | --- |
-| `ui-mobile-390.png` | ~iPhone portrait full scroll — 2-col large pads |
-| `ui-mobile-390-top.png` | ~iPhone first viewport |
-| `ui-mobile-390-scroll.webm` | Phone scroll through 8×2 pads |
+| `ui-mobile-390.png` | ~iPhone portrait — all 16 pads + chrome in one viewport |
+| `ui-mobile-390-top.png` | Same fit shot (compare alias) |
+| `ui-mobile-390-no-scroll-demo.webm` | Wheel scroll attempt stays at scrollY 0 |
 | `ui-tablet-768.png` | ~iPad portrait — 4×4 Classic |
 
 ## Out of scope
