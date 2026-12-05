@@ -255,7 +255,10 @@
   }
 
   .app__pads {
-    width: min(100%, calc(100dvh - 11.5rem));
+    /* Width-led column of large 2-col squares; page scrolls as needed */
+    width: 100%;
+    aspect-ratio: auto;
+    max-width: 100%;
   }
 
   .app__divider {

@@ -4,23 +4,23 @@ Branch: `design/classic` (experiment only — **not** merged to `main`). PR #1 s
 
 ## Intent
 
-Make the Classic 4×4 usable as a **touch instrument** on phone and tablet when MIDI may be unavailable (e.g. iPhone Safari). Pads grow; chrome tightens. No new features; samples UX unchanged (“samples later”).
+Make the Classic pads usable as a **touch instrument** on phone and tablet when MIDI may be unavailable (e.g. iPhone Safari). Pads grow; chrome tightens. No new features; samples UX unchanged (“samples later”).
 
-Plan (approved): Project Context `docs/mobile-tablet-layout-plan.md`.
+Plan (approved, then revised): Project Context `docs/mobile-tablet-layout-plan.md` — phone reflow updated after Matt feedback (rows of 2, not denser 4×4).
 
 ## Breakpoints
 
 | Band | CSS | Behaviour |
 | --- | --- | --- |
 | Desktop | default `> 900px` | Unchanged Classic (viewport-height pad width clamp) |
-| Tablet | `max-width: 900px` | Full-width pad stage; larger type / action min-heights; MIDI toggle slightly taller |
-| Mobile | `max-width: 520px` | Compact header (stacked status); smaller wordmark clamp; larger hit padding; ~44px-ish Load/Clear |
+| Tablet | `max-width: 900px` | Full-width **4×4** square stage; larger type / action min-heights; MIDI toggle slightly taller |
+| Mobile | `max-width: 520px` | Compact header; **8×2** large square pads (2 columns); page scrolls; MIDI collapsed-first |
 
 ## Decisions
 
-- Keep **4×4** (no 2×8 reflow).
-- Tablet/mobile: `.app__pads` is a **definite square stage** (`aspect-ratio: 1` + width capped by `100dvh` chrome budget); `.pad-grid` fills it with `grid-template-rows: repeat(4, minmax(0, 1fr))` so cells stay square (content can no longer stretch the grid taller than wide).
-- Desktop `> 900px` keeps the existing height-based pad width clamp.
+- **Phone ≤520px: 2 columns × 8 rows** of large square pads (Matt: larger hit targets; previous denser 4×4 felt too small on LAN phone preview).
+- Tablet 521–900px: keep **4×4** square stage (2-col would make impractically tall rows on iPad-width).
+- Desktop `> 900px` unchanged.
 - MIDI Diagnostics remains **collapsed by default** (`useState(false)`); CSS-only taller toggle hit area — no React layout fork.
 - Classic palette / typography / square industrial pads unchanged.
 
@@ -34,8 +34,10 @@ Under `media/mobile-tablet/` (not in git):
 
 | File | Shows |
 | --- | --- |
-| `ui-mobile-390.png` | ~iPhone portrait empty Classic |
-| `ui-tablet-768.png` | ~iPad portrait empty Classic |
+| `ui-mobile-390.png` | ~iPhone portrait full scroll — 2-col large pads |
+| `ui-mobile-390-top.png` | ~iPhone first viewport |
+| `ui-mobile-390-scroll.webm` | Phone scroll through 8×2 pads |
+| `ui-tablet-768.png` | ~iPad portrait — 4×4 Classic |
 
 ## Out of scope
 
