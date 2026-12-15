@@ -73,7 +73,7 @@ Unified layout approved; keep fluid shell. Small readability / touch pass:
 | --- | --- |
 | I02 recoverable tip | `65319cd` |
 | Unified Performance Layout | `bd61b7b` |
-| Post-approval refinements | *(tip after this entry)* |
+| Post-approval refinements | `3c43a3e` |
 
 ## Out of scope
 
