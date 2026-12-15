@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   MidiDiagnostics,
   type MidiConnectionInfo,
@@ -17,6 +17,12 @@ import {
   savePadMap,
   type PadMidiMap,
 } from './midi/padMap'
+import {
+  canRequestFullscreen,
+  dismissRotateHint,
+  enterPerformancePresentation,
+  isRotateHintDismissed,
+} from './ui/performanceChrome'
 import './App.css'
 
 function sessionLabel(status: SessionStatus, detail?: string): string {
@@ -45,6 +51,10 @@ function App() {
     deviceLabel: null,
     mappedCount: 0,
   })
+  const [rotateHintDismissed, setRotateHintDismissed] = useState(() =>
+    isRotateHintDismissed(),
+  )
+  const [fullscreenAvailable] = useState(() => canRequestFullscreen())
   const triggersRef = useRef<PadGridTriggers | null>(null)
   const padMapRef = useRef(padMap)
   padMapRef.current = padMap
@@ -72,7 +82,6 @@ function App() {
   }, [])
 
   const handleMidiMessage = useCallback((message: ParsedMidiMessage) => {
-    // Learn mode only applies in Edit; ignore learn latch during Play.
     if (uiModeRef.current === 'edit' && learningPadRef.current !== null) return
 
     if (message.type !== 'noteon' && message.type !== 'noteoff') return
@@ -104,6 +113,24 @@ function App() {
     }
   }, [])
 
+  const onDismissRotateHint = useCallback(() => {
+    dismissRotateHint()
+    setRotateHintDismissed(true)
+  }, [])
+
+  const onEnterFullscreen = useCallback(() => {
+    void enterPerformancePresentation()
+  }, [])
+
+  // When returning from fullscreen, orientation unlock is automatic.
+  useEffect(() => {
+    const onChange = () => {
+      // no-op hook point for future chrome state; keeps listener intentional
+    }
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+
   const midiStatusText = midiInfo.connected
     ? (midiInfo.deviceLabel ?? 'MIDI CONNECTED').toUpperCase()
     : 'MIDI OFFLINE'
@@ -121,11 +148,7 @@ function App() {
         </div>
 
         <div className="app__status">
-          <div
-            className="app__mode"
-            role="group"
-            aria-label="Interface mode"
-          >
+          <div className="app__mode" role="group" aria-label="Interface mode">
             <button
               type="button"
               className={`app__mode-btn${uiMode === 'play' ? ' app__mode-btn--active' : ''}`}
@@ -156,6 +179,18 @@ function App() {
           >
             {mappedLine}
           </p>
+          {fullscreenAvailable ? (
+            <div className="app__header-actions">
+              <button
+                type="button"
+                className="app__chrome-btn"
+                onClick={onEnterFullscreen}
+                title="Fullscreen (then lock landscape when the browser allows)"
+              >
+                Full
+              </button>
+            </div>
+          ) : null}
           <div className="app__swatch" aria-hidden>
             <span className="app__swatch-chip app__swatch-chip--red" />
             <span className="app__swatch-chip app__swatch-chip--orange" />
@@ -164,6 +199,22 @@ function App() {
           </div>
         </div>
       </header>
+
+      <div
+        className={`app__rotate-hint${rotateHintDismissed ? ' app__rotate-hint--dismissed' : ''}`}
+        role="status"
+      >
+        <p className="app__rotate-hint-text">
+          Rotate to landscape for the best play surface
+        </p>
+        <button
+          type="button"
+          className="app__rotate-hint-dismiss"
+          onClick={onDismissRotateHint}
+        >
+          Dismiss
+        </button>
+      </div>
 
       <div className="app__divider app__divider--labeled">
         <span>Sample Pads</span>

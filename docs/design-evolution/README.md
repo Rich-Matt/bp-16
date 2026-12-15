@@ -13,3 +13,5 @@ Lightweight log of product and technical decisions for BP-16. Newest entries at 
 - [Storybook catalog](./storybook-catalog.md) — **2026-12-01 foundation (Matt approved):** Storybook 10.6 + Vite on `design/storybook` (off Classic); tokens + Pad / Waveform / HeaderStatus / Dividers stories; PR #2 draft — not merged to `main`
 - [Minimal Performance UI](./minimal-performance.md) — Play/Edit, 4×4 + 1px gutters, touch performance on `design/minimal-performance`; Storybook lean update; **draft PR / no Pages** until Matt reviews
 - [Performance Edition I02](./performance-edition-i02.md) — landscape fill + responsive form factors; compact landscape header; shared Edit panel backlog only; continues draft PR #3
+- [Classic — Unified Performance Layout](./classic-unified-performance-layout.md) — one fluid layout for all viewports (landscape Play look everywhere); I02 tip `65319cd` recoverable; draft PR #3
+
