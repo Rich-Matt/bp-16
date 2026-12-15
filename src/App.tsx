@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   MidiDiagnostics,
   type MidiConnectionInfo,
@@ -8,6 +8,7 @@ import {
   type PadGridTriggers,
   type SessionStatus,
 } from './components/PadGrid'
+import type { UiMode } from './components/Pad'
 import type { ParsedMidiMessage } from './midi/parseMessage'
 import {
   clearPadMapStorage,
@@ -16,6 +17,12 @@ import {
   savePadMap,
   type PadMidiMap,
 } from './midi/padMap'
+import {
+  canRequestFullscreen,
+  dismissRotateHint,
+  enterPerformancePresentation,
+  isRotateHintDismissed,
+} from './ui/performanceChrome'
 import './App.css'
 
 function sessionLabel(status: SessionStatus, detail?: string): string {
@@ -25,7 +32,8 @@ function sessionLabel(status: SessionStatus, detail?: string): string {
     case 'saving':
       return 'Saving…'
     case 'saved':
-      return detail ?? 'Saved'
+      // Always plain SAVED after restore/save — no “Restored N samples” copy.
+      return 'Saved'
     case 'error':
       return detail ?? 'Storage error'
     default:
@@ -34,6 +42,7 @@ function sessionLabel(status: SessionStatus, detail?: string): string {
 }
 
 function App() {
+  const [uiMode, setUiMode] = useState<UiMode>('play')
   const [padMap, setPadMap] = useState<PadMidiMap>(() => loadPadMap())
   const [learningPad, setLearningPad] = useState<number | null>(null)
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>('idle')
@@ -43,11 +52,17 @@ function App() {
     deviceLabel: null,
     mappedCount: 0,
   })
+  const [rotateHintDismissed, setRotateHintDismissed] = useState(() =>
+    isRotateHintDismissed(),
+  )
+  const [fullscreenAvailable] = useState(() => canRequestFullscreen())
   const triggersRef = useRef<PadGridTriggers | null>(null)
   const padMapRef = useRef(padMap)
   padMapRef.current = padMap
   const learningPadRef = useRef(learningPad)
   learningPadRef.current = learningPad
+  const uiModeRef = useRef(uiMode)
+  uiModeRef.current = uiMode
 
   const registerTriggers = useCallback((triggers: PadGridTriggers) => {
     triggersRef.current = triggers
@@ -68,7 +83,7 @@ function App() {
   }, [])
 
   const handleMidiMessage = useCallback((message: ParsedMidiMessage) => {
-    if (learningPadRef.current !== null) return
+    if (uiModeRef.current === 'edit' && learningPadRef.current !== null) return
 
     if (message.type !== 'noteon' && message.type !== 'noteoff') return
     if (message.channel === null || message.note === null) return
@@ -92,16 +107,38 @@ function App() {
     triggers.triggerEnd(pad)
   }, [])
 
+  const setMode = useCallback((mode: UiMode) => {
+    setUiMode(mode)
+    if (mode === 'play') {
+      setLearningPad(null)
+    }
+  }, [])
+
+  const onDismissRotateHint = useCallback(() => {
+    dismissRotateHint()
+    setRotateHintDismissed(true)
+  }, [])
+
+  const onEnterFullscreen = useCallback(() => {
+    void enterPerformancePresentation()
+  }, [])
+
+  // When returning from fullscreen, orientation unlock is automatic.
+  useEffect(() => {
+    const onChange = () => {
+      // no-op hook point for future chrome state; keeps listener intentional
+    }
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+
   const midiStatusText = midiInfo.connected
     ? (midiInfo.deviceLabel ?? 'MIDI CONNECTED').toUpperCase()
     : 'MIDI OFFLINE'
-  const mappedLine =
-    midiInfo.mappedCount > 0
-      ? `${midiInfo.mappedCount} PADS / ${sessionLabel(sessionStatus, sessionDetail).toUpperCase()}`
-      : sessionLabel(sessionStatus, sessionDetail).toUpperCase()
+  const sessionLine = sessionLabel(sessionStatus, sessionDetail).toUpperCase()
 
   return (
-    <div className="app">
+    <div className={`app app--${uiMode}`}>
       <header className="app__header">
         <div className="app__brand">
           <h1 className="app__title">BP-16</h1>
@@ -109,6 +146,24 @@ function App() {
         </div>
 
         <div className="app__status">
+          <div className="app__mode" role="group" aria-label="Interface mode">
+            <button
+              type="button"
+              className={`app__mode-btn${uiMode === 'play' ? ' app__mode-btn--active' : ''}`}
+              aria-pressed={uiMode === 'play'}
+              onClick={() => setMode('play')}
+            >
+              Play
+            </button>
+            <button
+              type="button"
+              className={`app__mode-btn${uiMode === 'edit' ? ' app__mode-btn--active' : ''}`}
+              aria-pressed={uiMode === 'edit'}
+              onClick={() => setMode('edit')}
+            >
+              Edit
+            </button>
+          </div>
           <p className="app__midi-line">
             <span>{midiStatusText}</span>
             <span
@@ -120,8 +175,20 @@ function App() {
             className={`app__session${sessionStatus === 'error' ? ' app__session--error' : ''}`}
             aria-live="polite"
           >
-            {mappedLine}
+            {sessionLine}
           </p>
+          {fullscreenAvailable ? (
+            <div className="app__header-actions">
+              <button
+                type="button"
+                className="app__chrome-btn"
+                onClick={onEnterFullscreen}
+                title="Fullscreen (then lock landscape when the browser allows)"
+              >
+                Full
+              </button>
+            </div>
+          ) : null}
           <div className="app__swatch" aria-hidden>
             <span className="app__swatch-chip app__swatch-chip--red" />
             <span className="app__swatch-chip app__swatch-chip--orange" />
@@ -130,6 +197,22 @@ function App() {
           </div>
         </div>
       </header>
+
+      <div
+        className={`app__rotate-hint${rotateHintDismissed ? ' app__rotate-hint--dismissed' : ''}`}
+        role="status"
+      >
+        <p className="app__rotate-hint-text">
+          Rotate to landscape for the best play surface
+        </p>
+        <button
+          type="button"
+          className="app__rotate-hint-dismiss"
+          onClick={onDismissRotateHint}
+        >
+          Dismiss
+        </button>
+      </div>
 
       <div className="app__divider app__divider--labeled">
         <span>Sample Pads</span>
@@ -140,7 +223,8 @@ function App() {
       <div className="app__main">
         <div className="app__pads">
           <PadGrid
-            learningPad={learningPad}
+            mode={uiMode}
+            learningPad={uiMode === 'edit' ? learningPad : null}
             onRegisterTriggers={registerTriggers}
             onSessionStatus={handleSessionStatus}
           />
@@ -155,11 +239,12 @@ function App() {
 
       <MidiDiagnostics
         padMap={padMap}
-        learningPad={learningPad}
+        learningPad={uiMode === 'edit' ? learningPad : null}
         onPadMapChange={handlePadMapChange}
         onLearningPadChange={setLearningPad}
         onMidiMessage={handleMidiMessage}
         onConnectionInfo={setMidiInfo}
+        visible={uiMode === 'edit'}
       />
     </div>
   )

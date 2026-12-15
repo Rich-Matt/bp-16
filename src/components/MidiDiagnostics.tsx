@@ -52,6 +52,8 @@ export type MidiDiagnosticsProps = {
   onLearningPadChange: (pad: number | null) => void
   onMidiMessage?: (message: ParsedMidiMessage) => void
   onConnectionInfo?: (info: MidiConnectionInfo) => void
+  /** When false, keep MIDI alive but hide the diagnostics chrome (Play mode). */
+  visible?: boolean
 }
 
 function formatTime(date: Date): string {
@@ -116,6 +118,7 @@ export function MidiDiagnostics({
   onLearningPadChange,
   onMidiMessage,
   onConnectionInfo,
+  visible = true,
 }: MidiDiagnosticsProps) {
   const [permission, setPermission] = useState<MidiPermission>(() =>
     typeof navigator !== 'undefined' && 'requestMIDIAccess' in navigator
@@ -131,6 +134,10 @@ export function MidiDiagnostics({
   const [copyStatus, setCopyStatus] = useState<string | null>(null)
   const [deviceWarning, setDeviceWarning] = useState<string | null>(null)
   const [expanded, setExpanded] = useState(false)
+
+  useEffect(() => {
+    if (!visible) setExpanded(false)
+  }, [visible])
 
   const accessRef = useRef<MIDIAccess | null>(null)
   const handlersRef = useRef(new Map<string, (event: MIDIMessageEvent) => void>())
@@ -403,6 +410,14 @@ export function MidiDiagnostics({
           : permission === 'denied'
             ? 'Denied / failed'
             : 'Unsupported'
+
+  if (!visible) {
+    return (
+      <div className="midi midi--hidden" aria-hidden>
+        {/* Connection effects stay mounted; chrome is suppressed in Play. */}
+      </div>
+    )
+  }
 
   return (
     <section className="midi" aria-label="MIDI diagnostics">

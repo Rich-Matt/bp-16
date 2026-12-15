@@ -1,6 +1,7 @@
 .waveform {
   display: block;
   width: 100%;
-  height: 1.8rem;
+  height: 2.35rem;
+  max-width: 100%;
   pointer-events: none;
 }
