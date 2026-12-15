@@ -114,7 +114,7 @@ function TypographyTokens() {
           <span className="app__divider-line" aria-hidden />
         </p>
         <p className="app__midi-line">MIDI OFFLINE</p>
-        <p className="app__session">16 PADS / SAVED</p>
+        <p className="app__session">SAVED</p>
         <p className="app__footer" style={{ margin: '0.85rem 0 0', opacity: 0.9 }}>
           Computer Controlled
         </p>

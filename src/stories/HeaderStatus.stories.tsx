@@ -96,7 +96,7 @@ export const EditMidiConnected: Story = {
   args: {
     connected: true,
     deviceLabel: 'MPD218 Port A',
-    sessionText: '16 PADS / SAVED',
+    sessionText: 'SAVED',
     mode: 'edit',
   },
 }

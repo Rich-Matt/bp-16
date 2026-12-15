@@ -189,10 +189,7 @@ export function PadGrid({
             `Restored with ${failed} unreadable sample${failed === 1 ? '' : 's'}`,
           )
         } else if (next.size > 0) {
-          onSessionStatusRef.current?.(
-            'saved',
-            `Restored ${next.size} sample${next.size === 1 ? '' : 's'}`,
-          )
+          onSessionStatusRef.current?.('saved')
         } else {
           // Empty saved session → optional factory kit (no-op until licensed assets).
           // Never runs when IndexedDB already had samples (hasSavedSession path above).
@@ -218,11 +215,6 @@ export function PadGrid({
           if (cancelled) return
           if (factory.status === 'error') {
             onSessionStatusRef.current?.('error', factory.message)
-          } else if (factory.status === 'loaded') {
-            onSessionStatusRef.current?.(
-              'saved',
-              `Factory kit · ${factory.count} samples`,
-            )
           } else {
             onSessionStatusRef.current?.('saved')
           }

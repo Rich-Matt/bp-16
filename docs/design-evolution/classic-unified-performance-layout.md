@@ -31,6 +31,18 @@ Maximum playing surface. Minimum interface. Viewport determines pad proportions 
 | Edit | Unchanged musically; Load/Clear still on pads; MIDI Diagnostics still Edit-only |
 | Shared Edit panel | Still backlog only |
 
+## Post-approval refinements (Matt)
+
+Unified layout approved; keep fluid shell. Small readability / touch pass:
+
+| Topic | Choice |
+| --- | --- |
+| Wordmark | `BP-16` never wraps (`white-space: nowrap`, no shrink) |
+| Play/Edit | Larger touch targets (wider padding / min size) without growing header height much |
+| Saved | Plain **SAVED** after restore/save — drop “Restored N samples” / “N PADS / …” session copy |
+| Sample filename | Slightly larger `.pad__status` type |
+| Waveforms | Slightly taller viz slot (CSS height); peak amp factor unchanged |
+
 ## Screenshots (Project store)
 
 `/cursor/stores/bc-e5f1862f-bfc0-42cb-9cf5-ad352459793a/media/minimal-performance/unified/`
@@ -45,7 +57,7 @@ Maximum playing surface. Minimum interface. Viewport determines pad proportions 
 | `before/before-tablet-portrait-768x1024-play.png` | Tablet portrait |
 | `before/before-tablet-landscape-1024x768-play.png` | Tablet landscape |
 
-### After (unified)
+### After (unified + refinements)
 
 | File | Viewport |
 | --- | --- |
@@ -61,6 +73,7 @@ Maximum playing surface. Minimum interface. Viewport determines pad proportions 
 | --- | --- |
 | I02 recoverable tip | `65319cd` |
 | Unified Performance Layout | `bd61b7b` |
+| Post-approval refinements | *(tip after this entry)* |
 
 ## Out of scope
 

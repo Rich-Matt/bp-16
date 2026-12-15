@@ -41,7 +41,8 @@
   justify-content: space-between;
   gap: 0.75rem;
   flex-shrink: 0;
-  padding: 0.28rem 0.55rem 0.22rem;
+  /* Slightly tighter outer pad so larger Play/Edit hits stay compact */
+  padding: 0.2rem 0.55rem 0.16rem;
   padding-inline: max(0.55rem, env(safe-area-inset-left))
     max(0.55rem, env(safe-area-inset-right));
 }
@@ -52,6 +53,7 @@
   align-items: baseline;
   gap: 0.65rem;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .app__title {
@@ -63,6 +65,10 @@
   line-height: 1;
   text-transform: uppercase;
   color: var(--bp-cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  flex-shrink: 0;
 }
 
 .app__subtitle {
@@ -92,11 +98,15 @@
   display: inline-flex;
   border: 1px solid rgba(235, 233, 206, 0.45);
   margin-bottom: 0;
+  align-self: center;
 }
 
 .app__mode-btn {
   margin: 0;
-  padding: 0.16rem 0.45rem;
+  /* Wider hit area; keep vertical footprint close to the compact header */
+  padding: 0.28rem 0.72rem;
+  min-width: 3.4rem;
+  min-height: 1.75rem;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -108,6 +118,8 @@
   text-transform: uppercase;
   cursor: pointer;
   opacity: 0.65;
+  touch-action: manipulation;
+  box-sizing: border-box;
 }
 
 .app__mode-btn + .app__mode-btn {

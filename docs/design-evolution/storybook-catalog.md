@@ -53,7 +53,7 @@ Typography: **Archivo Black** (wordmark / pad numbers) · **Space Grotesk** (sta
 | Classic/ModeToggle | PlayDefault, EditActive |
 | Classic/FormFactors | DesktopUnified, PortraitUnified, LandscapeUnified (Classic — Unified Performance Layout) |
 | Classic/Waveform | Empty, Synthetic peaks, OnDark |
-| Classic/HeaderStatus | PlayMidiOffline, EditMidiConnected (+ device label + mode toggle), SessionError |
+| Classic/HeaderStatus | PlayMidiOffline, EditMidiConnected (+ device label + mode toggle), SessionError — session copy is plain **SAVED** (no “N PADS / …” restore line) |
 | Classic/Dividers | LabelsAndRules (section divider + footer strip) |
 
 **Minimal Performance pass:** catalog brought onto `design/minimal-performance` (merged from `design/storybook`). Still deferred: MidiDiagnostics interactivity, session/IndexedDB, real MIDI in stories.

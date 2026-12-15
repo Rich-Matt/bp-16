@@ -32,7 +32,8 @@ function sessionLabel(status: SessionStatus, detail?: string): string {
     case 'saving':
       return 'Saving…'
     case 'saved':
-      return detail ?? 'Saved'
+      // Always plain SAVED after restore/save — no “Restored N samples” copy.
+      return 'Saved'
     case 'error':
       return detail ?? 'Storage error'
     default:
@@ -134,10 +135,7 @@ function App() {
   const midiStatusText = midiInfo.connected
     ? (midiInfo.deviceLabel ?? 'MIDI CONNECTED').toUpperCase()
     : 'MIDI OFFLINE'
-  const mappedLine =
-    midiInfo.mappedCount > 0
-      ? `${midiInfo.mappedCount} PADS / ${sessionLabel(sessionStatus, sessionDetail).toUpperCase()}`
-      : sessionLabel(sessionStatus, sessionDetail).toUpperCase()
+  const sessionLine = sessionLabel(sessionStatus, sessionDetail).toUpperCase()
 
   return (
     <div className={`app app--${uiMode}`}>
@@ -177,7 +175,7 @@ function App() {
             className={`app__session${sessionStatus === 'error' ? ' app__session--error' : ''}`}
             aria-live="polite"
           >
-            {mappedLine}
+            {sessionLine}
           </p>
           {fullscreenAvailable ? (
             <div className="app__header-actions">
